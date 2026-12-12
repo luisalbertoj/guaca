@@ -31,7 +31,7 @@ Marcas en este documento:
    # Build
    cargo build --release
    # Deploy (Cloud lo corre una vez por despliegue, con cualquier número de instancias)
-   guaca migrate --force
+   /var/www/bin/guaca migrate --force
    ```
 
    El esqueleto traía un frontend Inertia; se quitó en el hito 0, así que el build es solo `cargo build --release`. Cloud propone por defecto ese build, el inicio `/var/www/bin/guaca` y el deploy comentado; en *Settings → Deployments* se deja el deploy como `/var/www/bin/guaca migrate --force`.
@@ -51,7 +51,8 @@ Marcas en este documento:
 
 | Variable | Valor | Nota |
 |---|---|---|
-| `APP_ENV`, `APP_DEBUG`, `APP_URL`, `APP_KEY` | los pone Cloud | `APP_URL` importa: en producción el framework solo atiende el host de `APP_URL` |
+| `APP_ENV`, `APP_DEBUG`, `APP_URL` | los inyecta Cloud | **Comprobado** en el panel: `production`, `false` y la URL `*.laravel.cloud` del ambiente. `APP_URL` importa: en producción el framework solo atiende ese host |
+| `APP_KEY` | lo genera Cloud | Aparece entre las variables propias del ambiente, no entre las inyectadas |
 | `DB_CONNECTION` | `postgres` | `DATABASE_URL` lo inyecta Cloud |
 | `QUEUE_CONNECTION` | `cloud` | [guía]; Cloud también la inyecta y el panel avisa que se sobrescribe |
 | `CACHE_STORE` | `database` | Compartida entre instancias; la necesita `on_one_runner` [guía] |
@@ -67,7 +68,7 @@ Agregar `api.<dominio>` como dominio personalizado en Laravel Cloud y crear en C
 
 ### Comprobación
 
-- `GET https://api.<dominio>/api/v1/health` responde `200` con la versión desplegada. **Comprobado** en `*.laravel.cloud`: `{"status":"ok","version":"0d4d0d3cbab9"}` (el SHA del merge desplegado, que `build.rs` toma del entorno de build o de git). Primera petición en frío: unos 2 s; después, 0,3 s.
+- `GET https://api.<dominio>/api/v1/health` responde `200` con la versión desplegada. **Comprobado** en `*.laravel.cloud`: `{"status":"ok","version":"0d4d0d3cbab9"}` (el SHA del merge desplegado, que `build.rs` toma del entorno de build o de git). Primera petición tras el despliegue: unos 2 s; las siguientes, 0,3 s (el arranque en frío tras escalar a cero no se midió aparte).
 - En el panel de Cloud: el despliegue corrió `migrate --force` (**comprobado**: «3 migrations ran» en el log de *Running deploy commands*). Queda pendiente ver la cola procesar un trabajo y el planificador registrar ejecuciones: la API aún no tiene trabajos propios; se comprueba con el primer trabajo real (importación de extractos).
 
 ## 2. Web en Cloudflare
