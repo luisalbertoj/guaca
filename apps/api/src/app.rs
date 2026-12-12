@@ -1,7 +1,9 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::{Head, Robots};
 use laravel::http::middleware::{ConvertEmptyStringsToNull, TrimStrings};
-use laravel::{Application, model};
+use laravel::{Application, inertia, model};
 
+use crate::http::middleware::HandleInertiaRequests;
 use crate::models::User;
 use crate::routes;
 
@@ -20,6 +22,26 @@ pub fn configure() -> ApplicationBuilder {
                 api.append(TrimStrings::default());
                 api.append(ConvertEmptyStringsToNull::default());
             });
+            middleware.web(|web| {
+                web.append(inertia::middleware(HandleInertiaRequests));
+            });
+        })
+        .with_head(|head, _| {
+            // The web pages are private: a fixed brand in titles, and never indexed.
+            head.defaults(
+                Head::new()
+                    .title_template("%s · Guaca")
+                    .robots([Robots::NoIndex, Robots::NoFollow]),
+            );
+            for (status, title) in [
+                (403, "Sin acceso"),
+                (404, "Página no encontrada"),
+                (419, "Página vencida"),
+                (429, "Demasiados intentos"),
+                (500, "Algo salió mal"),
+            ] {
+                head.error(status, Head::new().title(title));
+            }
         })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();

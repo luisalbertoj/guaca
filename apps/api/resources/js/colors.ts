@@ -1,0 +1,27 @@
+// Generated from design/tokens.json by `npm run theme`. Do not edit by hand.
+// For the few places that need a color outside CSS, such as the progress bar. Light theme.
+export const colors = {
+    'papel': '#f2f5ee',
+    'papel-alto': '#ffffff',
+    'tinta': '#10231e',
+    'tinta-suave': '#55645e',
+    'borde': '#d5dccf',
+    'borde-fuerte': '#76847c',
+    'contorno': '#10231e',
+    'sobre-color': '#10231e',
+    'esmeralda': '#0b3d35',
+    'lulo': '#ffb81c',
+    'guayaba': '#ff5c8a',
+    'limon': '#c6f04d',
+    'cielo': '#5cc8f0',
+    'mandarina': '#ff8a47',
+    'foco': '#1d6fb8',
+    'lulo-texto': '#8a5a00',
+    'guayaba-texto': '#b4124a',
+    'limon-texto': '#3d6b00',
+    'lulo-suave': '#fff0cc',
+    'guayaba-suave': '#ffe0e9',
+    'limon-suave': '#ecf8c9',
+    'cielo-suave': '#ddf3fc',
+    'mandarina-suave': '#ffe6d6',
+} as const;

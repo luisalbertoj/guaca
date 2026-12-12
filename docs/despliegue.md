@@ -34,7 +34,7 @@ Marcas en este documento:
    /var/www/bin/guaca migrate --force
    ```
 
-   El esqueleto traía un frontend Inertia; se quitó en el hito 0, así que el build es solo `cargo build --release`. Cloud propone por defecto ese build, el inicio `/var/www/bin/guaca` y el deploy comentado; en *Settings → Deployments* se deja el deploy como `/var/www/bin/guaca migrate --force`.
+   El esqueleto traía un frontend Inertia; se quitó en el hito 0, así que el build es solo `cargo build --release`. La prueba web con Inertia + React (`docs/decisiones.md`, 12 dic) volvió a traer `package.json` a `apps/api`, pero **el build de Cloud no se cambió**: sin `public/build`, el binario arranca igual (comprobado en local con `APP_DEBUG=false`: `/api/v1/health` responde `200` y las páginas web responden `200` sin estilos ni JavaScript, con «Vite manifest not found» en el log). Publicar la prueba web pide agregar `npm ci && npm run build` al build (o `npm run build:ssr` más un proceso `node bootstrap/ssr/app.js` y `INERTIA_SSR=true`): queda pendiente de decisión porque puede costar. Cloud propone por defecto ese build, el inicio `/var/www/bin/guaca` y el deploy comentado; en *Settings → Deployments* se deja el deploy como `/var/www/bin/guaca migrate --force`.
 4. Cloud le da a la app la dirección y el puerto donde escuchar y genera un `APP_KEY` por ambiente: no se configuran `SERVER_HOST`, `SERVER_PORT` ni `APP_KEY` **[guía]**.
 
 ### Recursos
