@@ -1,5 +1,6 @@
 use laravel::auth::Auth;
 use laravel::hash::Password;
+use laravel::head::{self, Head};
 use laravel::inertia::{self, Inertia, Page};
 use laravel::prelude::*;
 use laravel::validation::invalid;
@@ -22,6 +23,7 @@ pub struct Login {
 
 #[laravel::auth::page(login)]
 pub async fn create() -> Page {
+    head::merge(Head::new().title("Entrar"));
     inertia::render("Entrar", ())
 }
 

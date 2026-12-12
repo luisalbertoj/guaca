@@ -19,7 +19,7 @@ function byDay(movements: Movement[]): [string, Movement[]][] {
 
 export default function Movimientos({ movements, today }: Props) {
     return (
-        <AppLayout title="Movimientos">
+        <AppLayout>
             <div className="flex items-center justify-between">
                 <h1 className="tipo-titulo-lg">Movimientos</h1>
                 <Link

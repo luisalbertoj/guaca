@@ -1,12 +1,10 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 
 import Field, { inputClass } from '../components/Field';
 
 export default function Entrar() {
     return (
         <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-espacio-6 px-espacio-5 py-espacio-6">
-            <Head title="Entrar · Guaca" />
-
             <div className="flex flex-col gap-espacio-2">
                 <span className="tipo-recibo text-tinta-suave uppercase">Guaca en la web</span>
                 <h1 className="tipo-titulo-lg">Entra a tu cuenta</h1>

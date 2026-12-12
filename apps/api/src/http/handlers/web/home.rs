@@ -1,4 +1,5 @@
 use laravel::auth::Authenticated;
+use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 
 use super::user_id;
@@ -10,6 +11,7 @@ const LATEST: u32 = 5;
 
 #[laravel::auth::page(home)]
 pub async fn show(user: Authenticated<User>) -> laravel::Result<Page> {
+    head::merge(Head::new().title("Resumen"));
     let user_id = user_id(&user);
     let accounts = ledger::accounts(user_id).await?;
 

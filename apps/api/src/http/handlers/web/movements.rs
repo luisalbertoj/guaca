@@ -1,4 +1,5 @@
 use laravel::auth::Authenticated;
+use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::invalid;
@@ -30,6 +31,7 @@ pub struct MovementForm {
 }
 
 pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
+    head::merge(Head::new().title("Movimientos"));
     let movements = ledger::movements(user_id(&user), PAGE_SIZE).await?;
 
     Ok(inertia::render(
@@ -39,6 +41,7 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
 }
 
 pub async fn create(user: Authenticated<User>) -> laravel::Result<Page> {
+    head::merge(Head::new().title("Nuevo movimiento"));
     let user_id = user_id(&user);
 
     Ok(inertia::render(

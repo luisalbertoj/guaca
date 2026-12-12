@@ -177,6 +177,24 @@ async fn the_summary_shows_only_the_users_own_money(app: Application) {
 }
 
 #[laravel::test]
+async fn pages_get_spanish_titles_and_stay_out_of_search_engines(app: Application) {
+    seed(&app).await;
+    let ana = user("ana@example.com").await;
+
+    app.get("/")
+        .acting_as(&ana)
+        .await
+        .assert_see("<title data-inertia=\"title\">Resumen · Guaca</title>")
+        .assert_see("noindex, nofollow");
+    app.get("/entrar").await.assert_see("Entrar · Guaca");
+    app.get("/no-existe")
+        .acting_as(&ana)
+        .await
+        .assert_not_found()
+        .assert_see("Página no encontrada · Guaca");
+}
+
+#[laravel::test]
 async fn accounts_and_movements_never_mix_users(app: Application) {
     seed(&app).await;
     let ana = user("ana@example.com").await;

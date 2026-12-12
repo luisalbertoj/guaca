@@ -23,7 +23,7 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
 
     if (accounts.length === 0) {
         return (
-            <AppLayout title="Nuevo movimiento">
+            <AppLayout>
                 <h1 className="tipo-titulo-lg">Nuevo movimiento</h1>
                 <p className="tipo-cuerpo-lg text-tinta-suave">
                     Primero crea una cuenta en la app. Cuando se sincronice, puedes anotar movimientos aquí.
@@ -33,7 +33,7 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
     }
 
     return (
-        <AppLayout title="Nuevo movimiento">
+        <AppLayout>
             <h1 className="tipo-titulo-lg">Nuevo movimiento</h1>
 
             <Form action="/movimientos" method="post" className="flex flex-col gap-espacio-4">

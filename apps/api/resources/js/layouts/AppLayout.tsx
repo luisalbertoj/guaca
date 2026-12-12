@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import type { SharedProps } from '../types';
@@ -17,16 +17,17 @@ function isActive(tab: Tab, url: string): boolean {
     return path === tab.href || path.startsWith(`${tab.href}/`);
 }
 
-/** Page frame: header with the sign-out button, content and the emerald tab bar. */
-export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * Page frame: header with the sign-out button, content and the emerald tab bar. Titles come from
+ * the server (`head::merge` in each handler), so crawlers and the first paint see them too.
+ */
+export default function AppLayout({ children }: { children: ReactNode }) {
     const page = usePage<SharedProps>();
     const { toast } = page.flash;
     const name = page.props.auth.user?.name;
 
     return (
         <div className="mx-auto flex min-h-screen max-w-xl flex-col">
-            <Head title={`${title} · Guaca`} />
-
             <header className="flex items-center justify-between px-espacio-5 pt-espacio-6">
                 <span className="tipo-recibo text-tinta-suave uppercase">{name ? `Hola, ${name}` : 'Guaca'}</span>
                 <Link

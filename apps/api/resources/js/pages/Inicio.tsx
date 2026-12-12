@@ -18,7 +18,7 @@ export default function Inicio({ net_worth, spent_this_month, latest, today }: P
     const [main, ...others] = net_worth.length > 0 ? net_worth : [{ currency: 'COP', amount_minor: '0' }];
 
     return (
-        <AppLayout title="Resumen">
+        <AppLayout>
             <div className="flex flex-col gap-espacio-1">
                 <span className="tipo-recibo text-tinta-suave uppercase">{monthTitle(today)}</span>
                 <h1 className="tipo-titulo-lg">Resumen</h1>

@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 
 type Props = {
     error: {
@@ -19,7 +19,6 @@ export default function Error({ error }: Props) {
 
     return (
         <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-espacio-4 px-espacio-5">
-            <Head title={`${error.status} · Guaca`} />
             <span className="tipo-recibo text-tinta-suave uppercase">Error {error.status}</span>
             <h1 className="tipo-titulo-lg">{message}</h1>
             <Link href="/" className="tipo-cuerpo-fuerte text-lulo-texto">

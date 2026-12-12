@@ -16,7 +16,7 @@ export default function Cuentas({ accounts, net_worth }: Props) {
     const count = accounts.length === 1 ? '1 cuenta' : `${accounts.length} cuentas`;
 
     return (
-        <AppLayout title="Cuentas">
+        <AppLayout>
             <div className="flex flex-col gap-espacio-1">
                 <span className="tipo-recibo text-tinta-suave uppercase">{count}</span>
                 <h1 className="tipo-titulo-lg">Cuentas</h1>
