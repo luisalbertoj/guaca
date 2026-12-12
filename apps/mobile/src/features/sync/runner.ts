@@ -50,6 +50,8 @@ export function createSyncRunner(deps: Deps) {
         set({ corriendo: false, sinSenal: false, error: null });
         await deps.onUnauthorized(session.token);
       } else {
+        // Keep the cause visible in the console: the screen only shows a generic line.
+        console.warn('[sync] failed', error, (error as { cause?: unknown })?.cause);
         set({ corriendo: false, sinSenal: false, error: ERROR_SINCRONIZACION });
       }
     }
