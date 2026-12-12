@@ -45,8 +45,8 @@ pub struct PushResult {
 
 /// Applies each operation in order, recording its `op_id` in the same transaction.
 ///
-/// Holding a per-user lock for the whole push means a user's `seq` values commit in order, so a
-/// pull that has passed a `seq` never misses a row that commits later with a lower one.
+/// Holding the exclusive side of a per-user lock for the whole push means a user's `seq` values
+/// commit in order, and a pull (which holds the shared side) never sees a push half-way.
 pub async fn push(user_id: u64, ops: &[PushOp]) -> laravel::Result<Vec<PushResult>> {
     let user_id = user_key(user_id);
 
@@ -66,8 +66,24 @@ pub async fn push(user_id: u64, ops: &[PushOp]) -> laravel::Result<Vec<PushResul
 }
 
 /// The user's changes after `since`, at most `limit` of them, in `seq` order.
+///
+/// The four tables are read in separate statements, so the reads hold the shared side of the
+/// user's push lock: no push of the same user can commit between them. Without it, a push that
+/// commits after `accounts` was read but before `transfers` moves the cursor past an account row
+/// that is never delivered.
 pub async fn pull(user_id: u64, since: i64, limit: u32) -> laravel::Result<Page<Change>> {
     let user_id = user_key(user_id);
+
+    db::transaction(async |_| {
+        db::query!("SELECT pg_advisory_xact_lock_shared({user_id})")
+            .select_one()
+            .await?;
+        read_changes(user_id, since, limit).await
+    })
+    .await
+}
+
+async fn read_changes(user_id: i64, since: i64, limit: u32) -> laravel::Result<Page<Change>> {
     let take = i64::from(limit) + 1;
 
     let mut candidates: Vec<(i64, Change)> = Vec::new();

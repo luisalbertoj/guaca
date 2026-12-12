@@ -15,19 +15,20 @@ type Deps = {
 export type ResultadoSalida = { ok: true } | { ok: false; pendientes: number; mensaje: string };
 
 /**
- * Logout (S12). Refuses while the outbox has changes. Otherwise revokes the token on the server
- * (best effort: offline or an already revoked token still signs out here), wipes this device's
- * data in one transaction, puts back the default categories so the app stays usable, and forgets
- * the session. The data stays in the person's account.
+ * Logout (S12). Refuses while the outbox has changes. Otherwise wipes this device's data in one
+ * transaction right after the count, puts back the default categories so the app stays usable,
+ * revokes the token on the server (best effort: offline or an already revoked token still signs
+ * out here), and forgets the session. The data stays in the person's account.
  */
 export async function cerrarSesion(db: Database, deps: Deps): Promise<ResultadoSalida> {
   const reanudar = await deps.pausar();
   try {
     const pendientes = countOutbox(db);
     if (pendientes > 0) return { ok: false, pendientes, mensaje: salidaBloqueada(pendientes) };
-    await deps.revocar().catch(() => undefined);
+    // Count and wipe with no await in between: a local write cannot slip into the gap and be lost.
     wipeLocalData(db);
     ensureDefaultCategories(db);
+    await deps.revocar().catch(() => undefined);
     await deps.olvidar();
     return { ok: true };
   } finally {
