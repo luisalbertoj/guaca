@@ -2,6 +2,7 @@ import { parseMoney } from '@/features/money/money';
 import type { NewMovement } from '@/features/transactions/ledger';
 import { uuidv7 } from '@/lib/uuid';
 
+import { CATEGORIAS_INICIALES } from './categorias-iniciales';
 import type { Database } from './client';
 import { createAccount, createCategory, listAccounts, saveMovement } from './repository';
 import type { AccountType, CategoryKind } from './schema';
@@ -41,20 +42,18 @@ export function buildSeed(newId: () => string = uuidv7): Seed {
   const efectivo = account('Efectivo', 'efectivo', minor('243.000'));
   const tarjeta = account('Tarjeta de crédito', 'credito', -minor('317.000'), 25);
 
-  const category = (name: string, kind: CategoryKind, icon: string, color: string): SeedCategory => ({
-    id: newId(),
-    name,
-    kind,
-    icon,
-    color,
-  });
-  const transporte = category('Transporte', 'gasto', 'car', 'cielo');
-  const mercado = category('Mercado', 'gasto', 'shopping-cart', 'limon');
-  const restaurantes = category('Restaurantes', 'gasto', 'fork-knife', 'mandarina');
-  const servicios = category('Servicios', 'gasto', 'lightning', 'cielo');
-  const ocio = category('Ocio', 'gasto', 'game-controller', 'guayaba');
-  const vivienda = category('Vivienda', 'gasto', 'house', 'mandarina');
-  const salario = category('Salario', 'ingreso', 'briefcase', 'limon');
+  const categories: SeedCategory[] = CATEGORIAS_INICIALES.map((c) => ({ id: newId(), ...c }));
+  const category = (name: string): SeedCategory => {
+    const found = categories.find((c) => c.name === name);
+    if (!found) throw new Error(`Missing starting category: ${name}`);
+    return found;
+  };
+  const transporte = category('Transporte');
+  const mercado = category('Mercado');
+  const restaurantes = category('Restaurantes');
+  const servicios = category('Servicios');
+  const vivienda = category('Vivienda');
+  const salario = category('Salario');
 
   const gasto = (accountId: string, categoryId: string, amount: string, occurredOn: string, description: string): NewMovement => ({
     kind: 'gasto',
@@ -67,7 +66,7 @@ export function buildSeed(newId: () => string = uuidv7): Seed {
 
   return {
     accounts: [ahorros, billetera, efectivo, tarjeta],
-    categories: [transporte, mercado, restaurantes, servicios, ocio, vivienda, salario],
+    categories,
     movements: [
       { kind: 'ingreso', accountId: ahorros.id, categoryId: salario.id, amount: cop('6.200.000'), occurredOn: '2026-12-01', description: 'Salario' },
       gasto(ahorros.id, vivienda.id, '1.200.000', '2026-12-02', 'Arriendo'),

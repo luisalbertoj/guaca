@@ -1,12 +1,22 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { detalleCuenta, useCuentas } from '@/features/accounts/use-cuentas';
 import { formatMoney } from '@/features/money/money';
+import { BotonPrincipal } from '@/ui/controles';
 import { Pantalla } from '@/ui/Pantalla';
 import { Tarjeta } from '@/ui/Tarjeta';
 import { Texto } from '@/ui/Texto';
 import { spacing } from '@/ui/theme';
 import { Vacio } from '@/ui/Vacio';
+
+function AgregarCuenta() {
+  return (
+    <BotonPrincipal onPress={() => router.push('/cuenta/nueva')} testID="agregar-cuenta">
+      Agregar cuenta
+    </BotonPrincipal>
+  );
+}
 
 export default function Cuentas() {
   const { cuentas, activos, deudas, patrimonio } = useCuentas();
@@ -15,6 +25,7 @@ export default function Cuentas() {
     return (
       <Pantalla titulo="Cuentas">
         <Vacio mensaje="Aún no tienes cuentas. Agrega la primera para empezar." />
+        <AgregarCuenta />
       </Pantalla>
     );
   }
@@ -48,6 +59,8 @@ export default function Cuentas() {
           </View>
         </Tarjeta>
       ))}
+
+      <AgregarCuenta />
 
       <Tarjeta>
         <Texto variante="tituloSm">Importa tu extracto</Texto>

@@ -6,6 +6,7 @@ import { Texto } from '@/ui/Texto';
 import { spacing } from '@/ui/theme';
 import { useColors } from '@/ui/use-theme';
 
+import { ensureDefaultCategories } from './categorias-iniciales';
 import { type Database, openLocalDatabase } from './client';
 import migrations from './migrations/migrations';
 import { seedDevelopmentData } from './seed';
@@ -25,6 +26,7 @@ async function abrirYMigrar(): Promise<Database> {
   const db = await openLocalDatabase();
   await migrate(db, migrations);
   if (__DEV__) seedDevelopmentData(db);
+  ensureDefaultCategories(db);
   return db;
 }
 
