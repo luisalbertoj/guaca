@@ -1,13 +1,20 @@
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { BotonSecundario } from '@/ui/controles';
 import { Texto } from '@/ui/Texto';
 import { spacing } from '@/ui/theme';
 import { useColors } from '@/ui/use-theme';
 
-import { TARDANZA_MS, avisoDeError, mensajesApertura } from './apertura';
+import {
+  ESPERAS_BASE_OCUPADA_MS,
+  TARDANZA_MS,
+  avisoDeError,
+  conReintentos,
+  esBaseOcupada,
+  mensajesApertura,
+} from './apertura';
 import { ensureDefaultCategories } from './categorias-iniciales';
 import { type Database, openLocalDatabase } from './client';
 import migrations from './migrations/migrations';
@@ -26,7 +33,8 @@ export function useDb(): Database {
 type Estado = { tipo: 'abriendo' } | { tipo: 'lista'; db: Database } | { tipo: 'error'; mensaje: string };
 
 async function abrirYMigrar(): Promise<Database> {
-  const db = await openLocalDatabase();
+  // A page that just closed (a reload, a tab Safari kept alive) may still hold the files for a moment.
+  const db = await conReintentos(openLocalDatabase, esBaseOcupada, ESPERAS_BASE_OCUPADA_MS);
   await migrate(db, migrations);
   remapDefaultCategoryIds(db);
   // Opt-in: a signed-in development build would otherwise push the sample data to a real account.
@@ -52,12 +60,6 @@ function describir(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   const causa = error.cause instanceof Error ? ` (${error.cause.message})` : '';
   return error.message.split('\n')[0] + causa;
-}
-
-/** On web a reload also frees an OPFS handle another attempt may hold; native retries the open. */
-function reintentar(volverAAbrir: () => void) {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.reload();
-  else volverAAbrir();
 }
 
 /** While opening: a centered message; after `TARDANZA_MS` it explains what may be holding it. */
@@ -113,8 +115,10 @@ export function BaseLocal({ children }: { children: ReactNode }) {
       <View style={[styles.centro, { backgroundColor: palette.papel }]}>
         <Texto variante="tituloSm">No pudimos abrir tus datos</Texto>
         {aviso ? <Texto>{aviso}</Texto> : null}
-        <Texto color="tintaSuave">Cierra y vuelve a abrir Guaca. Detalle: {estado.mensaje}</Texto>
-        <BotonSecundario onPress={() => reintentar(volverAAbrir)} testID="reintentar-base">
+        <Texto color="tintaSuave">
+          {aviso ? '' : 'Cierra y vuelve a abrir Guaca. '}Detalle: {estado.mensaje}
+        </Texto>
+        <BotonSecundario onPress={volverAAbrir} testID="reintentar-base">
           Reintentar
         </BotonSecundario>
       </View>
