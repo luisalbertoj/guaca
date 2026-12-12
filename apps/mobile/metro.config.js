@@ -11,9 +11,10 @@ config.resolver.assetExts.push('wasm');
 config.resolver.sourceExts.push('sql');
 
 // SharedArrayBuffer (needed by expo-sqlite on web) requires cross-origin isolation.
-// Production serves the same headers from public/_headers.
+// `require-corp`, not the `credentialless` from the Expo docs: Safari (every iOS browser) does not
+// support `credentialless`. Production serves the same headers from public/_headers.
 config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
-  res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+  res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   middleware(req, res, next);
 };

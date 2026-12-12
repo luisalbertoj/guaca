@@ -2,6 +2,10 @@
 
 Registro corto de decisiones. Una entrada nueva va arriba; una decisión que cambia no se borra: se marca como reemplazada y se enlaza la nueva.
 
+## 2026-12-12 · COEP `require-corp` en lugar de `credentialless`
+
+Safari en iOS no soporta `Cross-Origin-Embedder-Policy: credentialless` (lo que propone la guía de `expo-sqlite`), así que en el iPhone la web no quedaba aislada y la base local no abría. Se usa `require-corp` en `public/_headers` y en el servidor de desarrollo. Costo: cualquier recurso de otro origen (imágenes, fuentes) debe traer CORS o `Cross-Origin-Resource-Policy`; hoy todo es del mismo origen.
+
 ## 2026-12-12 · Crear cuentas y categorías iniciales
 
 Producción arranca sin datos (el seed es solo de desarrollo), así que sin esto no se podía anotar nada.
