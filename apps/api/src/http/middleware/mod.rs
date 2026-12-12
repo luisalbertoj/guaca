@@ -1,5 +1,9 @@
+mod handle_inertia_requests;
+
 use laravel::http::middleware::Throttle;
 use laravel::http::{Next, Request, Response, middleware};
+
+pub use handle_inertia_requests::HandleInertiaRequests;
 
 /// Attempts allowed per minute for each email address and IP address on register and login.
 const CREDENTIAL_ATTEMPTS_PER_MINUTE: u32 = 5;

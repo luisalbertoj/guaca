@@ -1,7 +1,8 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::http::middleware::{ConvertEmptyStringsToNull, TrimStrings};
-use laravel::{Application, model};
+use laravel::{Application, inertia, model};
 
+use crate::http::middleware::HandleInertiaRequests;
 use crate::models::User;
 use crate::routes;
 
@@ -19,6 +20,9 @@ pub fn configure() -> ApplicationBuilder {
             middleware.api(|api| {
                 api.append(TrimStrings::default());
                 api.append(ConvertEmptyStringsToNull::default());
+            });
+            middleware.web(|web| {
+                web.append(inertia::middleware(HandleInertiaRequests));
             });
         })
         .with_auth(|auth, _| {
