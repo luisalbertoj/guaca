@@ -39,7 +39,7 @@ Marcas en este documento:
 
    El esqueleto traía un frontend Inertia; se quitó en el hito 0 y volvió con la prueba web (`docs/decisiones.md`, 12 dic). **Comprobado (2026-12-12)** al publicarla:
    - En *Settings → Deployments*, el build se cambió a mano por el de arriba. Cloud solo propone `npm ci` / `npm run build` al crear el ambiente, y este se creó sin frontend.
-   - El render en el servidor se activa en el clúster de la app: *App cluster → Advanced → Use Inertia SSR*. Cloud corre el servidor de SSR junto al binario y pone `INERTIA_SSR=true`; no hace falta configurar la ruta del bundle (`bootstrap/ssr/app.js`). El panel siguió marcando «hasta $6/mes» para el clúster (Flex 512 MiB, 1 vCPU), igual que antes de activarlo.
+   - El render en el servidor se activa en el clúster de la app: *App cluster → Advanced → Use Inertia SSR*. Cloud corre el servidor de SSR junto al binario y pone `INERTIA_SSR=true`. El detalle del despliegue lo muestra como «Inertia SSR enabled» y «`node bootstrap/ssr/app.js` added», la misma ruta que indica la guía del crate, así que no hubo que configurarla. El log del build muestra un solo `build:ssr`: Cloud no compila aparte. El panel siguió marcando «hasta $6/mes» para el clúster (Flex 512 MiB, 1 vCPU), igual que antes de activarlo.
    - Despliegue `9e22fa7`: `/` redirige a `/entrar`, cuyo primer HTML ya trae el formulario con `data-server-rendered="true"`, el título «Entrar · Guaca» y los assets de `/build/assets/` (`200`). En el navegador hidrata sin errores en la consola. `/api/v1/health` y `/api/v1/auth/me` (`401` sin token) siguen igual.
    - Si el servidor de SSR falla, la página se dibuja en el navegador. Sin `public/build`, el binario arranca igual, pero las páginas salen sin estilos.
 
@@ -67,6 +67,7 @@ Marcas en este documento:
 | `CACHE_STORE` | `database` | Compartida entre instancias; la necesita `on_one_runner` [guía] |
 | `WORKFLOW_STORE` | `database` | Pendiente: se agrega cuando existan las tablas de `workflow::tables!` [guía] |
 | `CORS_ALLOWED_ORIGINS` | `https://app.<dominio>,https://guaca-web.<cuenta>.workers.dev` | Variable propia: la lee la configuración de CORS de la app |
+| `SESSION_DRIVER` | `database` | Sesiones de la prueba web en la tabla `sessions` (ya la crea la primera migración), como recomienda la guía de sesiones. Sin la variable, el framework usa `cookie`. **Comprobado (2026-12-12)**: la cookie `guaca_session` pasó de 680 a 342 caracteres, porque ahora lleva solo el id cifrado |
 | `EXPO_ACCESS_TOKEN` | secreto | Para la API de notificaciones push de Expo (fase 3) |
 
 Ningún secreto se commitea. Los secretos se cargan en el panel de Laravel Cloud.
