@@ -134,6 +134,26 @@ async fn a_wrong_password_keeps_the_guest_out(app: Application) {
 }
 
 #[laravel::test]
+async fn web_login_attempts_are_limited_per_email_and_ip(app: Application) {
+    register(&app, "ana@example.com", "ios").await;
+
+    for _ in 0..5 {
+        app.post("/entrar")
+            .from("/entrar")
+            .form([("email", "ana@example.com"), ("password", "otra-cosa")])
+            .await
+            .assert_redirect_back_with_errors(&["email"]);
+    }
+
+    app.post("/entrar")
+        .from("/entrar")
+        .form([("email", "ana@example.com"), ("password", PASSWORD)])
+        .await
+        .assert_too_many_requests()
+        .assert_guest();
+}
+
+#[laravel::test]
 async fn the_app_password_signs_in_on_the_web(app: Application) {
     register(&app, "ana@example.com", "ios").await;
     let ana = user("ana@example.com").await;
