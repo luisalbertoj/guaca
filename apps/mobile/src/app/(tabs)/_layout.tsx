@@ -1,5 +1,10 @@
 import { Tabs } from 'expo-router';
-import { House, ListBullets, Target, Wallet, type IconProps } from 'phosphor-react-native';
+// One file per icon: the package entry pulls in every icon (about 60% of the web bundle).
+import type { IconProps } from 'phosphor-react-native';
+import { House } from 'phosphor-react-native/src/icons/House';
+import { ListBullets } from 'phosphor-react-native/src/icons/ListBullets';
+import { Target } from 'phosphor-react-native/src/icons/Target';
+import { Wallet } from 'phosphor-react-native/src/icons/Wallet';
 import type { ComponentType } from 'react';
 import type { ColorValue } from 'react-native';
 

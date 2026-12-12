@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { X } from 'phosphor-react-native';
+// One file per icon: the package entry pulls in every icon (about 60% of the web bundle).
+import { X } from 'phosphor-react-native/src/icons/X';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

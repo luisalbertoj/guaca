@@ -1,17 +1,16 @@
-import {
-  Briefcase,
-  Car,
-  Check,
-  ForkKnife,
-  GameController,
-  House,
-  Lightning,
-  Plus,
-  ShoppingCart,
-  Swap,
-  Tag,
-  type IconProps,
-} from 'phosphor-react-native';
+// One file per icon: the package entry pulls in every icon (about 60% of the web bundle).
+import type { IconProps } from 'phosphor-react-native';
+import { Briefcase } from 'phosphor-react-native/src/icons/Briefcase';
+import { Car } from 'phosphor-react-native/src/icons/Car';
+import { Check } from 'phosphor-react-native/src/icons/Check';
+import { ForkKnife } from 'phosphor-react-native/src/icons/ForkKnife';
+import { GameController } from 'phosphor-react-native/src/icons/GameController';
+import { House } from 'phosphor-react-native/src/icons/House';
+import { Lightning } from 'phosphor-react-native/src/icons/Lightning';
+import { Plus } from 'phosphor-react-native/src/icons/Plus';
+import { ShoppingCart } from 'phosphor-react-native/src/icons/ShoppingCart';
+import { Swap } from 'phosphor-react-native/src/icons/Swap';
+import { Tag } from 'phosphor-react-native/src/icons/Tag';
 import type { ComponentType, ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
