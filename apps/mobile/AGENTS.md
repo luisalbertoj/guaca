@@ -61,6 +61,7 @@ Read the repository root `CLAUDE.md` and `docs/` (plan, architecture, design lin
 - Schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <change>`; commit the generated SQL and `migrations.js`.
 - Tests that need real SQL use `openMemoryDatabase()` (`src/db/testing/memory-db.ts`): the same Drizzle expo driver over Node's `node:sqlite`, with the real migrations. Test-only; never import it from app code. The jest mock of `expo-crypto` returns zeros, so tests that generate several ids mock `getRandomValues` with `node:crypto`.
 - Dev server on web: `/` is served by the Expo CLI without the COOP/COEP headers, so the database fails to open on a full load of `/`. Load another route (`/movimientos`) and navigate from there.
+- Web ships as one bundle (`asyncRoutes: { web: false }` in `app.config.ts`). Per-route chunks, the SDK 58 default, made each tab blank on its first visit while its chunk downloaded.
 - If Metro serves stale code after edits, restart with `npx expo start --web --clear`. Do not run it with `CI=1`: that disables file watching.
 
 ## Verification

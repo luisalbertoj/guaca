@@ -21,6 +21,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // A cross-fade between tabs; the design line keeps fades even with «reducir movimiento».
+        animation: 'fade',
         tabBarActiveTintColor: palette.lulo,
         // Text on emerald is always the fixed light paper tone (design line, «Color»).
         tabBarInactiveTintColor: colors.claro.papel,
