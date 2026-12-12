@@ -18,7 +18,8 @@ function isActive(tab: Tab, url: string): boolean {
 }
 
 /**
- * Page frame: header with the sign-out button, content and the emerald tab bar. Titles come from
+ * Page frame: header with the sign-out button, content and the emerald tab bar. The tabs prefetch
+ * their pages as soon as the frame mounts (a phone has no hover), so a tap shows the page at once. Titles come from
  * the server (`head::merge` in each handler), so crawlers and the first paint see them too.
  */
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -63,7 +64,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <Link
                             key={tab.href}
                             href={tab.href}
-                            prefetch
+                            prefetch="mount"
                             aria-current={active ? 'page' : undefined}
                             className={`tipo-etiqueta flex min-h-toque-min min-w-toque-min items-center justify-center px-espacio-3 ${
                                 active ? 'text-lulo' : 'text-claro-papel'
@@ -75,7 +76,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 })}
                 <Link
                     href="/movimientos/nuevo"
-                    prefetch
+                    prefetch="mount"
                     aria-label="Nuevo movimiento"
                     className="tipo-titulo-md flex size-toque-min items-center justify-center rounded-radio-pildora border-[length:var(--trazo-sticker)] border-contorno bg-lulo text-sobre-color shadow-sombra-sticker-sm active:translate-y-espacio-1 active:shadow-none"
                 >
