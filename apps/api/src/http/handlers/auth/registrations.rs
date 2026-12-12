@@ -1,14 +1,11 @@
-use laravel::db;
 use laravel::hash::Password;
 use laravel::http::Created;
-use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use super::AuthResponse;
+use crate::actions::users::{self, EMAIL_TAKEN};
 use crate::models::{DeviceToken, Platform, User};
-
-const EMAIL_TAKEN: &str = "Ya existe una cuenta con ese correo";
 
 #[laravel::input]
 #[validate(anyone)]
@@ -37,20 +34,8 @@ pub struct Registration {
 }
 
 pub async fn store(Valid(input): Valid<Registration>) -> laravel::Result<Created<AuthResponse>> {
-    // The unique rule can lose a race with a simultaneous registration; the index has the last word...
-    let created = db::transaction(async |_| {
-        create!(User {
-            name: &input.name,
-            email: &input.email,
-            password: &input.password,
-        })
-        .await
-    })
-    .await;
-
-    let user = match created {
-        Err(error) if db::is_unique_violation(&error) => invalid!(email => EMAIL_TAKEN),
-        result => result?,
+    let Some(user) = users::register(&input.name, &input.email, &input.password).await? else {
+        invalid!(email => EMAIL_TAKEN);
     };
 
     let (device, token) = DeviceToken::issue(&user, &input.device_name, input.platform).await?;
