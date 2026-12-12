@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 
+import BigAmount from '../components/BigAmount';
 import Empty from '../components/Empty';
 import MovementRow from '../components/MovementRow';
 import AppLayout from '../layouts/AppLayout';
@@ -26,7 +27,7 @@ export default function Inicio({ net_worth, spent_this_month, latest, today }: P
 
             <section className="flex flex-col gap-espacio-2 rounded-radio-xl bg-esmeralda p-espacio-6 text-claro-papel">
                 <span className="tipo-recibo uppercase">Patrimonio neto</span>
-                <span className="tipo-monto-xl">{formatMoney(main.amount_minor, main.currency)}</span>
+                <BigAmount amountMinor={main.amount_minor} currency={main.currency} />
                 {others.map((total) => (
                     <span key={total.currency} className="tipo-cifra">
                         {formatMoney(total.amount_minor, total.currency)}

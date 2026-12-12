@@ -29,7 +29,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const name = page.props.auth.user?.name;
 
     return (
-        <div className="mx-auto flex min-h-screen max-w-xl flex-col">
+        <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
             <header className="flex items-center justify-between px-espacio-5 pt-espacio-6">
                 <Link
                     href="/sesion"

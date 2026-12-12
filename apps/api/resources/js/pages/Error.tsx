@@ -18,7 +18,7 @@ export default function Error({ error }: Props) {
     const message = MESSAGES[error.status] ?? 'Algo salió mal de nuestro lado. Vuelve a intentarlo en un rato.';
 
     return (
-        <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-espacio-4 px-espacio-5">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-espacio-4 px-espacio-5">
             <span className="tipo-recibo text-tinta-suave uppercase">Error {error.status}</span>
             <h1 className="tipo-titulo-lg">{message}</h1>
             <Link href="/" className="tipo-cuerpo-fuerte text-lulo-texto">
