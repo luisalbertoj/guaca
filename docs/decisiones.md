@@ -10,6 +10,14 @@ Registro corto de decisiones. Una entrada nueva va arriba; una decisión que cam
 - **Saldos calculados en el cliente**: saldo inicial + suma de movimientos, sobre una consulta en vivo de todas las filas. Alcanza para el MVP; si crece el volumen se pasa a un `SUM` agrupado en SQL.
 - **Seed solo en desarrollo** (`__DEV__`) y solo si no hay cuentas.
 
+## 2026-12-12 · Esqueleto del hito 0
+
+- **Monorepo se mantiene**: Laravel Cloud acepta la app en `apps/api` (se elige la carpeta al crear la aplicación, leída desde la rama por defecto). Cierra el punto abierto de la entrada «Web en Cloudflare y backend en Laravel Cloud».
+- **Recursos de Cloud**: Serverless Postgres 18 en configuración «Dev» (¼ vCPU, duerme a los 300 s), cola administrada estándar con 0 a 1 workers, bucket privado `guaca-extractos` (disco `extractos`), Scheduler activo y tope de gasto de USD 15 al mes que detiene el cómputo al llegar.
+- **API sin frontend**: se quitaron Inertia, React, Vite y npm del esqueleto de `laravel new --rust`; la web es solo el export de Expo.
+- **Expo SDK 58** con Expo Router en `src/app` (la plantilla actual usa `src/`, no `app/` en la raíz).
+- **`WORKFLOW_STORE=database` queda para cuando existan workflows**: sus tablas aún no están en las migraciones.
+
 ## 2026-12-12 · Web en Cloudflare y backend en Laravel Cloud
 
 Reemplaza al VPS con Docker Compose y Caddy de la primera versión de la arquitectura.
@@ -17,7 +25,7 @@ Reemplaza al VPS con Docker Compose y Caddy de la primera versión de la arquite
 - **Backend**: Laravel Cloud con Postgres, colas administradas (`QUEUE_CONNECTION=cloud`), Scheduler y Object Storage. Es el despliegue que recomiendan las guías de Laravel Rust; quita mantener servidor, TLS y respaldos.
 - **Web**: export estático de Expo publicado en Cloudflare. Gratis, y Cloudflare maneja el DNS.
 - **Costo aceptado**: arranque en frío tras escalar a cero.
-- **Abierto**: si Cloud permite la app en `apps/api` dentro del monorepo (ver [despliegue](despliegue.md)).
+- **Resuelto**: Cloud permite la app en `apps/api` dentro del monorepo (ver «Esqueleto del hito 0»).
 
 ## 2026-12-12 · Paleta esmeralda
 
