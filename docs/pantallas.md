@@ -1,0 +1,55 @@
+# Pantallas del MVP
+
+Mockups navegables (390×844, tema claro): [lienzo de Guaca en Claude](https://claude.ai/artifact/SANUcSPBFpEGsYSCpCG72x). Este archivo describe qué tiene cada pantalla para implementarla sin abrir el lienzo; ante una duda visual, manda el lienzo.
+
+Barra de pestañas inferior en `esmeralda`, con cuatro pestañas: **Inicio**, **Movs.**, **Plan** (presupuestos) y **Cuentas**. La pestaña activa va en `lulo`. «Nuevo movimiento» se abre como modal desde el botón «+»; «Reportes» se abre desde Inicio.
+
+Los datos de ejemplo de los mockups (diciembre de 2026, COP) sirven como seed de desarrollo.
+
+## 1. Inicio (Resumen) — `app/(tabs)/index.tsx`
+
+- Encabezado: «Diciembre · 2026» y título «Resumen».
+- Tarjeta protagonista en `esmeralda`: **Patrimonio neto** en `monto-xl` (`$5.110.000`) y debajo `+$3.720.000 este mes` en `limon`.
+- Tiquete **Presupuesto de diciembre** con «Ver todo»: `$2.480.000 de $3.800.000`, barra al 65% y «Quedan $1.320.000 · 19 días».
+- Lista **Hoy · 12 dic** con «Ver todos»: filas de movimiento (disco de categoría, nombre, «categoría · cuenta», monto). Gastos en `tinta` con «−», ingresos con «+» resaltados en `limon`.
+
+## 2. Movimientos — `app/(tabs)/movimientos.tsx`
+
+- Buscador «Buscar movimientos».
+- Filtro segmentado: **Todos · Gastos · Ingresos · Traslados**.
+- Lista agrupada por día («Hoy · 12 dic», «Jue · 10 dic»…), con el total del día a la derecha del encabezado.
+- Un traslado muestra «Ahorros → Billetera digital» y el monto sin signo.
+
+## 3. Nuevo movimiento — `app/movimiento/nuevo.tsx` (modal)
+
+- Selector de tipo: **Gasto · Ingreso · Traslado**. El signo del monto cambia con el tipo (en el mockup es interactivo).
+- Monto grande con rótulo «Monto en COP».
+- Chips de categoría (Transporte, Mercado, Restaurantes, Servicios, Ocio). En traslado se reemplazan por cuenta de origen y destino.
+- Cuenta, mostrando su saldo («Efectivo · $180.000», «Tarjeta de crédito · −$1.240.000»).
+- Fecha, Nota y el interruptor «Se repite cada mes».
+- Aviso fijo: «Se guarda en tu teléfono. Se sincroniza al tener señal.»
+- Botón primario `lulo`: **Guardar movimiento**. Al guardar, el tiquete «se arranca» (ver Movimiento en la línea de diseño).
+
+## 4. Presupuestos (Plan) — `app/(tabs)/presupuestos.tsx`
+
+- Cabecera: **Gastado este mes** `$2.480.000` «de $3.800.000 presupuestados», barra total y «Quedan $1.320.000 · 19 días».
+- Una fila por categoría con `gastado de presupuesto` y porcentaje: Vivienda 100%, Restaurantes 97% (va apretado), Mercado 47%, Transporte 46%, Servicios 19%, Ocio 0%.
+- Al 90% o más la barra y el porcentaje pasan a `guayaba`, con el porcentaje escrito (nunca solo color).
+
+## 5. Cuentas — `app/(tabs)/cuentas.tsx`
+
+- Cabecera «4 cuentas», **Patrimonio neto** `$5.110.000` y «Activos $6.350.000 · Deudas $1.240.000».
+- Una tarjeta por cuenta: nombre, «tipo · moneda» (o «Corte el 25 · COP» para la tarjeta de crédito) y saldo. Una deuda va con «−».
+- Tiquete **Importa tu extracto**: «CSV, OFX o PDF. Guaca lo categoriza y tú revisas antes de guardar.» con botón **Subir** (fase 2; en el MVP puede mostrarse deshabilitado o esconderse).
+
+## 6. Reportes — `app/reportes.tsx`
+
+- **Gasto por categoría**: barras horizontales con nombre, monto y porcentaje, en el orden de colores `lulo`, `cielo`, `mandarina`, `guayaba`, `limon`.
+- **Gasto mensual** (millones COP): barras de julio a diciembre.
+- Dos cifras: **Tasa de ahorro** 60% y **Gasto diario** $206.667.
+
+## Pendiente de diseñar
+
+- Tema oscuro de cada pantalla (los tokens ya lo tienen).
+- Login, estado vacío de cada lista, edición y borrado de un movimiento, gestión de categorías y cuentas.
+- La versión web usa las mismas pantallas con ancho máximo de 480px centrado; no hay diseño de escritorio todavía.
