@@ -2,6 +2,17 @@
 
 Registro corto de decisiones. Una entrada nueva va arriba; una decisión que cambia no se borra: se marca como reemplazada y se enlaza la nueva.
 
+## 2026-12-12 · Sesión y sincronización (hito 2)
+
+- **Sesión opcional.** Guaca funciona sin cuenta; entrar solo activa la sincronización. Así la primera apertura sin señal no bloquea nada. Lo anotado antes de entrar se sube a la cuenta con la que se entra.
+- **Registro abierto** con correo y contraseña (mínimo 8 caracteres), con límite de 5 intentos por minuto en registro y login. Todavía no hay verificación de correo ni recuperación de contraseña: requieren un proveedor de correo (costo y configuración), y quedan para después.
+- **Clave compuesta `(user_id, id)`** en las tablas sincronizables del servidor. Como el `id` lo genera el cliente, un `id` que ya use otro usuario solo crea o toca una fila del usuario que lo envía.
+- **Cursor de pull = secuencia del servidor** (`seq`, de una secuencia de Postgres que se asigna en cada escritura), no el `updated_at` del cliente, porque los relojes de los dispositivos no coinciden.
+- **Conflictos**: gana la `version` mayor y, si empatan, el `updated_at` más reciente; un borrado gana siempre. La regla vive en Rust puro en el servidor y en un módulo puro en la app, con las mismas pruebas.
+- **Operaciones rechazadas** (entidad desconocida, payload inválido) se confirman como `rejected` para que la `outbox` no se atasque; la fila local se conserva.
+- **Categorías iniciales con id fijo**, el mismo en todos los dispositivos, para que dos dispositivos no terminen con dos «Mercado». Las que ya existían con otro id se reescriben al abrir la base.
+- **Token**: en iOS y Android va en `expo-secure-store`; en web, en `localStorage`, y el servidor lo vence a los 30 días. Cerrar sesión borra los datos del dispositivo, y solo se puede si la `outbox` está vacía.
+
 ## 2026-12-12 · COEP `require-corp` en lugar de `credentialless`
 
 Safari en iOS no soporta `Cross-Origin-Embedder-Policy: credentialless` (lo que propone la guía de `expo-sqlite`), así que en el iPhone la web no quedaba aislada y la base local no abría. Se usa `require-corp` en `public/_headers` y en el servidor de desarrollo. Costo: cualquier recurso de otro origen (imágenes, fuentes) debe traer CORS o `Cross-Origin-Resource-Policy`; hoy todo es del mismo origen.

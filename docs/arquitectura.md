@@ -129,7 +129,8 @@ Endpoints principales, todos bajo `/api/v1` y con token Bearer:
 
 | Método y ruta | Uso |
 |---|---|
-| `POST /auth/login` · `POST /auth/logout` | Emite o revoca el token del dispositivo |
+| `POST /auth/register` · `POST /auth/login` · `POST /auth/logout` | Crea la cuenta, emite o revoca el token del dispositivo |
+| `GET /auth/me` · `GET /auth/devices` · `DELETE /auth/devices/{id}` | Sesión actual, dispositivos y revocación de otro dispositivo |
 | `POST /sync/push` | Recibe un lote de cambios locales, cada uno con su `id` (UUID) y su `op_id` |
 | `GET /sync/pull?since=<cursor>` | Devuelve lo que cambió en el servidor desde el cursor |
 | `POST /imports` · `GET /imports/{id}` | Sube un extracto y consulta su avance |
@@ -202,8 +203,10 @@ Cada cambio local se guarda en SQLite y, en la misma transacción, se anota en u
 
 1. La app escribe el movimiento y una fila en `outbox` con un `op_id` único.
 2. Al haber red, envía el lote a `POST /sync/push`. El servidor aplica cada operación una sola vez: un `op_id` repetido se responde igual sin volver a aplicarse.
-3. La app pide `GET /sync/pull?since=<cursor>` y aplica los cambios del servidor, incluidos los que dejó una importación.
-4. Guarda el nuevo cursor y borra de `outbox` lo confirmado.
+3. La app borra de `outbox` solo los `op_id` que el servidor respondió.
+4. Pide `GET /sync/pull?since=<cursor>` y aplica los cambios del servidor (incluidos los que dejó una importación) sin escribir en `outbox`, y guarda el nuevo cursor. El cursor es una secuencia del servidor (`seq`), no la hora del teléfono.
+
+En el servidor, cada tabla sincronizable tiene la clave `(user_id, id)`: un `id` generado en otro teléfono nunca toca filas de otro usuario. La sesión es opcional: sin cuenta la app funciona igual y no sincroniza (ver [decisiones](decisiones.md)).
 
 Conflictos: gana la última escritura por registro, comparando `version`. Con un solo usuario y uno o dos dispositivos, el caso real es editar el mismo movimiento en dos teléfonos sin conexión, y perder una de las dos ediciones es aceptable. Un borrado siempre gana a una edición.
 
