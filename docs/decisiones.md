@@ -2,6 +2,15 @@
 
 Registro corto de decisiones. Una entrada nueva va arriba; una decisión que cambia no se borra: se marca como reemplazada y se enlaza la nueva.
 
+## 2026-12-12 · Crear cuentas y categorías iniciales
+
+Producción arranca sin datos (el seed es solo de desarrollo), así que sin esto no se podía anotar nada.
+
+- **Nueva cuenta** (`app/cuenta/nueva.tsx`, modal desde Cuentas y desde Nuevo movimiento cuando no hay cuentas): nombre, tipo, saldo de hoy y, para tarjeta de crédito, deuda de hoy y día de corte. La deuda se guarda como saldo negativo. Formulario mínimo con las piezas existentes; el diseño de la gestión de cuentas sigue pendiente en [pantallas](pantallas.md).
+- **Solo COP por ahora**: el patrimonio y los totales solo suman COP; otras monedas llegan cuando haya conversión.
+- **Categorías iniciales** en cada dispositivo sin categorías: las de los mockups más «Otros ingresos». Es la misma lista que usa el seed (`src/db/categorias-iniciales.ts`). Se guardan con su fila de `outbox` como cualquier escritura.
+- Las hojas modales llevan un botón «Cerrar»: en web no hay gesto para bajarlas.
+
 ## 2026-12-12 · Base local del hito 1
 
 - **Drizzle ORM** (`drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11) sobre `expo-sqlite`: esquema tipado en `src/db/schema.ts` y migraciones SQL generadas por `drizzle-kit` y aplicadas al abrir la app.

@@ -51,5 +51,5 @@ Los datos de ejemplo de los mockups (diciembre de 2026, COP) sirven como seed de
 ## Pendiente de diseñar
 
 - Tema oscuro de cada pantalla (los tokens ya lo tienen).
-- Login, estado vacío de cada lista, edición y borrado de un movimiento, gestión de categorías y cuentas.
+- Login, estado vacío de cada lista, edición y borrado de un movimiento, gestión de categorías y cuentas (hoy existe un formulario mínimo de «Nueva cuenta», ver [decisiones](decisiones.md)).
 - La versión web usa las mismas pantallas con ancho máximo de 480px centrado; no hay diseño de escritorio todavía.

@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { type ReactNode, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMemo, useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { useDb } from '@/db/BaseLocal';
 import { saveMovement } from '@/db/repository';
@@ -11,7 +10,7 @@ import { type Formulario, armarMovimiento, formularioInicial } from '@/features/
 import type { MovementKind } from '@/features/transactions/ledger';
 import { hoyLocal } from '@/features/transactions/lista';
 import { BotonPrincipal, Campo, GrupoChips } from '@/ui/controles';
-import { ANCHO_MAXIMO_WEB } from '@/ui/Pantalla';
+import { ErrorFormulario, HojaFormulario, Seccion } from '@/ui/HojaFormulario';
 import { Texto } from '@/ui/Texto';
 import { radius, spacing, strokes, typography } from '@/ui/theme';
 import { useColors } from '@/ui/use-theme';
@@ -67,13 +66,16 @@ export default function NuevoMovimiento() {
   };
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.fill, { backgroundColor: palette.papel }]}>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-        <View style={styles.columna}>
-          <Texto variante="tituloLg" accessibilityRole="header">
-            Nuevo movimiento
-          </Texto>
-
+    <HojaFormulario titulo="Nuevo movimiento" alCerrar="/movimientos">
+      {cuentas.length === 0 ? (
+        <>
+          <Texto color="tintaSuave">Para anotar un movimiento necesitas al menos una cuenta.</Texto>
+          <BotonPrincipal onPress={() => router.replace('/cuenta/nueva')} testID="crear-primera-cuenta">
+            Agregar cuenta
+          </BotonPrincipal>
+        </>
+      ) : (
+        <>
           <GrupoChips
             etiqueta="Tipo de movimiento"
             opciones={TIPOS}
@@ -131,37 +133,18 @@ export default function NuevoMovimiento() {
           <Texto variante="nota" color="tintaSuave">
             Se guarda en tu teléfono. Se sincroniza al tener señal.
           </Texto>
-          {error ? (
-            <Texto color="guayabaTexto" accessibilityRole="alert" testID="error-formulario">
-              {error}
-            </Texto>
-          ) : null}
+          <ErrorFormulario mensaje={error} />
           <BotonPrincipal onPress={guardar} testID="guardar-movimiento">
             Guardar movimiento
           </BotonPrincipal>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
-}
-
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <View style={styles.seccion}>
-      <Texto variante="etiqueta" color="tintaSuave">
-        {titulo}
-      </Texto>
-      {children}
-    </View>
+        </>
+      )}
+    </HojaFormulario>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  contenido: { paddingHorizontal: spacing['5'], paddingVertical: spacing['6'], alignItems: 'center' },
-  columna: { width: '100%', maxWidth: ANCHO_MAXIMO_WEB, gap: spacing['4'] },
   monto: { gap: spacing['1'] },
   filaMonto: { flexDirection: 'row', alignItems: 'center', gap: spacing['2'] },
   inputMonto: { flex: 1, minWidth: 0, borderBottomWidth: strokes.control, borderRadius: radius.sm, paddingVertical: spacing['1'] },
-  seccion: { gap: spacing['2'] },
 });
