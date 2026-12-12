@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 
 import Field, { inputClass } from '../components/Field';
 
@@ -9,7 +9,7 @@ export default function Entrar() {
                 <span className="tipo-recibo text-tinta-suave uppercase">Guaca en la web</span>
                 <h1 className="tipo-titulo-lg">Entra a tu cuenta</h1>
                 <p className="tipo-cuerpo text-tinta-suave">
-                    Usa el mismo correo y contraseña de la app. Ves lo que ya sincronizaste.
+                    Si ya usas la app, entra con el mismo correo y contraseña.
                 </p>
             </div>
 
@@ -56,6 +56,13 @@ export default function Entrar() {
                     </>
                 )}
             </Form>
+
+            <p className="tipo-cuerpo text-center text-tinta-suave">
+                ¿Aún no tienes cuenta?{' '}
+                <Link href="/registro" className="tipo-cuerpo-fuerte text-tinta underline">
+                    Créala aquí
+                </Link>
+            </p>
         </div>
     );
 }

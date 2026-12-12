@@ -10,6 +10,8 @@ use serde::Serialize;
 use serde_json::json;
 
 use super::sync::{self, PushOp};
+use crate::domain::accounts::{ACCOUNT_CURRENCY, AccountDraft};
+use crate::domain::default_categories::DEFAULT_CATEGORIES;
 use crate::domain::money::Money;
 use crate::domain::sync::PushStatus;
 
@@ -258,18 +260,10 @@ pub struct NewMovement {
 /// Returns the push status. Anything but `Applied` means the movement was not stored.
 pub async fn record(user_id: u64, movement: NewMovement) -> laravel::Result<PushStatus> {
     let id = laravel::str::uuid7().to_string();
-    let updated_at = laravel::now()
-        .timestamp()
-        .strftime("%Y-%m-%dT%H:%M:%S%.3fZ")
-        .to_string();
-
-    let op = PushOp {
-        op_id: laravel::str::uuid7().to_string(),
-        entity: Some("transactions".to_owned()),
-        entity_id: Some(id.clone()),
-        operation: Some("upsert".to_owned()),
-        payload: json!({
-            "id": id,
+    let op = upsert(
+        "transactions",
+        &id,
+        json!({
             "account_id": movement.account_id,
             "category_id": movement.category_id,
             "amount_minor": movement.amount_minor,
@@ -278,17 +272,91 @@ pub async fn record(user_id: u64, movement: NewMovement) -> laravel::Result<Push
             "description": movement.description,
             "note": null,
             "transfer_id": null,
-            "updated_at": updated_at,
-            "version": 1,
         }),
-    };
+    );
 
-    let results = sync::push(user_id, std::slice::from_ref(&op)).await?;
+    Ok(first_status(sync::push(user_id, std::slice::from_ref(&op)).await?))
+}
 
-    Ok(results
+/// The names of the user's live accounts, for the repeated-name rule.
+pub async fn account_names(user_id: u64) -> laravel::Result<Vec<String>> {
+    Ok(accounts(user_id)
+        .await?
+        .into_iter()
+        .map(|account| account.name)
+        .collect())
+}
+
+/// Stores a checked account, in pesos, as one upsert through the sync push, with a fresh UUID v7.
+///
+/// Returns the push status. Anything but `Applied` means the account was not stored.
+pub async fn open_account(user_id: u64, account: AccountDraft) -> laravel::Result<PushStatus> {
+    let id = laravel::str::uuid7().to_string();
+    let op = upsert(
+        "accounts",
+        &id,
+        json!({
+            "name": account.name,
+            "type": account.account_type,
+            "currency": ACCOUNT_CURRENCY,
+            "opening_balance_minor": account.opening_balance_minor,
+            "statement_day": account.statement_day,
+        }),
+    );
+
+    Ok(first_status(sync::push(user_id, std::slice::from_ref(&op)).await?))
+}
+
+/// Gives a new user the app's default categories, with their fixed ids, in one push.
+///
+/// Returns whether every category was stored.
+pub async fn seed_default_categories(user_id: u64) -> laravel::Result<bool> {
+    let ops: Vec<PushOp> = DEFAULT_CATEGORIES
+        .iter()
+        .map(|category| {
+            upsert(
+                "categories",
+                category.id,
+                json!({
+                    "name": category.name,
+                    "kind": category.kind,
+                    "parent_id": null,
+                    "icon": category.icon,
+                    "color": category.color,
+                }),
+            )
+        })
+        .collect();
+
+    let results = sync::push(user_id, &ops).await?;
+
+    Ok(results.len() == ops.len() && results.iter().all(|result| result.status == PushStatus::Applied))
+}
+
+/// A first-version upsert of `entity`, as a phone's outbox would send it.
+fn upsert(entity: &str, id: &str, mut payload: serde_json::Value) -> PushOp {
+    let updated_at = laravel::now()
+        .timestamp()
+        .strftime("%Y-%m-%dT%H:%M:%S%.3fZ")
+        .to_string();
+    payload["id"] = json!(id);
+    payload["updated_at"] = json!(updated_at);
+    payload["version"] = json!(1);
+
+    PushOp {
+        op_id: laravel::str::uuid7().to_string(),
+        entity: Some(entity.to_owned()),
+        entity_id: Some(id.to_owned()),
+        operation: Some("upsert".to_owned()),
+        payload,
+    }
+}
+
+fn first_status(results: Vec<sync::PushResult>) -> PushStatus {
+    results
         .into_iter()
         .next()
-        .map_or(PushStatus::Rejected, |result| result.status))
+        .map_or(PushStatus::Rejected, |result| result.status)
 }
 
 fn user_key(user_id: u64) -> i64 {

@@ -1,3 +1,5 @@
+import { Link } from '@inertiajs/react';
+
 import Empty from '../components/Empty';
 import AppLayout from '../layouts/AppLayout';
 import { formatMoney } from '../lib/money';
@@ -17,9 +19,17 @@ export default function Cuentas({ accounts, net_worth }: Props) {
 
     return (
         <AppLayout>
-            <div className="flex flex-col gap-espacio-1">
-                <span className="tipo-recibo text-tinta-suave uppercase">{count}</span>
-                <h1 className="tipo-titulo-lg">Cuentas</h1>
+            <div className="flex items-end justify-between gap-espacio-3">
+                <div className="flex flex-col gap-espacio-1">
+                    <span className="tipo-recibo text-tinta-suave uppercase">{count}</span>
+                    <h1 className="tipo-titulo-lg">Cuentas</h1>
+                </div>
+                <Link
+                    href="/cuentas/nueva"
+                    className="tipo-cuerpo-fuerte flex min-h-toque-min items-center rounded-radio-pildora border-[length:var(--trazo-sticker)] border-contorno bg-lulo px-espacio-4 text-sobre-color shadow-sombra-sticker-sm"
+                >
+                    Nueva cuenta
+                </Link>
             </div>
 
             <section className="flex flex-col gap-espacio-2 rounded-radio-xl bg-esmeralda p-espacio-6 text-claro-papel">
@@ -36,7 +46,7 @@ export default function Cuentas({ accounts, net_worth }: Props) {
             </section>
 
             {accounts.length === 0 ? (
-                <Empty>Aún no tienes cuentas. Créalas en la app y aparecen aquí.</Empty>
+                <Empty>Aún no tienes cuentas. Crea la primera con «Nueva cuenta».</Empty>
             ) : (
                 <ul className="flex flex-col gap-espacio-3">
                     {accounts.map((account) => (

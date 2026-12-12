@@ -26,8 +26,14 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
             <AppLayout>
                 <h1 className="tipo-titulo-lg">Nuevo movimiento</h1>
                 <p className="tipo-cuerpo-lg text-tinta-suave">
-                    Primero crea una cuenta en la app. Cuando se sincronice, puedes anotar movimientos aquí.
+                    Primero crea una cuenta de dinero: efectivo, banco o tarjeta.
                 </p>
+                <Link
+                    href="/cuentas/nueva"
+                    className="tipo-cuerpo-fuerte flex h-boton-alto items-center justify-center rounded-radio-pildora border-[length:var(--trazo-sticker)] border-contorno bg-lulo text-sobre-color shadow-sombra-sticker"
+                >
+                    Crear cuenta
+                </Link>
             </AppLayout>
         );
     }
