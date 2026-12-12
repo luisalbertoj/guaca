@@ -1,0 +1,33 @@
+diff --git a/node_modules/expo-sqlite/web/wa-sqlite/AccessHandlePoolVFS.js b/node_modules/expo-sqlite/web/wa-sqlite/AccessHandlePoolVFS.js
+index 56eac32..df5cdd7 100644
+--- a/node_modules/expo-sqlite/web/wa-sqlite/AccessHandlePoolVFS.js
++++ b/node_modules/expo-sqlite/web/wa-sqlite/AccessHandlePoolVFS.js
+@@ -24,6 +24,18 @@ const PERSISTENT_FILE_TYPES =
+ 
+ const DEFAULT_CAPACITY = 6;
+ 
++// WebKit asks the page's main thread for room when a sync access handle grows a file beyond what
++// the handle already reserved. expo-sqlite's synchronous API spins the main thread while the worker
++// runs a statement, so that first growth deadlocks until the call times out (15 s). Reserving room
++// on every handle while the database opens (an async call, main thread free) avoids it.
++const RESERVED_ROOM_BYTES = 8 * 1024 * 1024;
++
++function reserveRoom(accessHandle) {
++  const size = accessHandle.getSize();
++  accessHandle.truncate(size + RESERVED_ROOM_BYTES);
++  accessHandle.truncate(size);
++}
++
+ /**
+  * This VFS uses the updated Access Handle API with all synchronous methods
+  * on FileSystemSyncAccessHandle (instead of just read and write). It will
+@@ -242,6 +254,9 @@ export class AccessHandlePoolVFS extends FacadeVFS {
+       if (this.getCapacity() === 0) {
+         await this.addCapacity(DEFAULT_CAPACITY);
+       }
++      for (const accessHandle of this.#mapAccessHandleToName.keys()) {
++        reserveRoom(accessHandle);
++      }
+     }
+     return true;
+   }
