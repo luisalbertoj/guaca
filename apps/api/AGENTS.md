@@ -8,7 +8,12 @@ Read the repository's root `CLAUDE.md` and `docs/` (architecture, plan, deployme
 
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing (API prefix `/api/v1`), health route `/up`.
 - `src/routes/` — Route definitions. `api.rs` holds every public endpoint; `web.rs` only has a 404 fallback.
-- `src/http/handlers/` — Request handlers organized by resource. Keep them thin: validate and delegate.
+- `src/http/handlers/` — Request handlers organized by resource (`auth/`, `sync/`). Keep them thin: validate and delegate.
+- `src/http/guards.rs` — `ApiTokens`, the bearer-token `RequestGuard` (SHA-256 lookup, expiry, `last_used_at`).
+- `src/http/middleware/` — `throttle_credentials` (5 register/login attempts per minute per email + IP).
+- `src/domain/` — Pure Rust (no framework types): `money` and `sync` (conflict rule, payload validation, cursors).
+- `src/actions/sync.rs` — Push and pull against the database, one per-user advisory lock per push.
+- `src/contracts.rs` — Test that keeps `packages/contracts/src/index.ts` (ts-rs) in step with the structs.
 - `src/models/` — Database models, with their factories and policies in the same file.
 - `src/config/` — Configuration sections. `cors.rs` reads `CORS_ALLOWED_ORIGINS`.
 - `src/console/` — Console commands and the schedule.
@@ -26,6 +31,7 @@ The binary is `guaca`. With the `laravel` CLI installed, `laravel <command>` wor
 - Lint Rust: `cargo clippy --all-targets -- -D warnings`
 - Format Rust: `cargo fmt`
 - Migrate: `cargo run -- migrate`
+- Regenerate the TypeScript contracts after changing a request/response struct: `CONTRACTS_WRITE=1 cargo test --lib contracts`
 
 Local database: PostgreSQL. If your local role is not `postgres`, export `DATABASE_URL` (it overrides `.env`), e.g. `DATABASE_URL=postgres://$USER@127.0.0.1/guaca`.
 
@@ -46,6 +52,7 @@ Local database: PostgreSQL. If your local role is not `postgres`, export `DATABA
 - Domain logic (money math, statement parsers, sync rules) lives in pure Rust modules without framework types, with their own unit tests.
 - `laravel-rust` is pinned with `=` in `Cargo.toml`. Upgrade only with the `upgrading-laravel-rust` skill.
 - Laravel Cloud queues must be standard SQS, never FIFO (workflows need delayed jobs).
+- `TrimStrings` and `ConvertEmptyStringsToNull` live in the `api` group, not globally, so `POST /sync/push` can skip them and store synced strings verbatim.
 
 ## Conventions
 
