@@ -142,8 +142,8 @@ Reglas del backend:
 - El núcleo del framework no trae un equivalente de Sanctum. Su guía de autenticación sin estado indica implementar `RequestGuard` y guardar solo el hash SHA-256 del token; aquí va en una tabla `device_tokens`, un token por dispositivo y revocable. Existe un port comunitario, `laravel-sanctum` 0.3.0, que no es del equipo de Laravel.
 - Toda consulta se filtra por el usuario del token y cada recurso tiene su policy; un `user_id` en el cuerpo se ignora.
 - Las guías no documentan generación de OpenAPI. Los tipos de TypeScript para Expo se generan desde los structs de entrada y salida con `ts-rs`; hay que validar que conviva con las macros del framework.
-- El esqueleto trae Inertia, React y Vite para un frontend web. Guaca no lo usa: la web es el export de Expo. Se puede quitar del esqueleto para que el build de Laravel Cloud no necesite `npm`.
-- CORS: la API acepta el origen de la web (`https://app.<dominio>`) y los de desarrollo; como el login es Bearer y no hay cookies, no hace falta `credentials`.
+- El esqueleto trae Inertia, React y Vite para un frontend web. Guaca no lo usa: la web es el export de Expo. Se quitó en el hito 0, así que el build de Laravel Cloud es solo `cargo build --release`.
+- CORS: la API acepta los orígenes de `CORS_ALLOWED_ORIGINS` (separados por coma; hoy el `*.workers.dev` de la web, luego `https://app.<dominio>`); sin la variable no acepta ninguno. Como el login es Bearer y no hay cookies, no hace falta `credentials`.
 
 ## Trabajo en segundo plano: colas, workflows y planificador
 

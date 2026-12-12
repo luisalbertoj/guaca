@@ -4,7 +4,7 @@ Cada hito deja algo desplegado y usable. Un hito se cierra cuando cumple **todos
 
 Estado: ningún hito empezado (2026-12-12). Al cerrar uno, se marca aquí con la fecha.
 
-## Hito 0 · Esqueleto desplegado
+## Hito 0 · Esqueleto desplegado (cerrado el 2026-12-12)
 
 Objetivo: el camino de punta a punta funciona antes de escribir lógica.
 
@@ -16,9 +16,9 @@ Objetivo: el camino de punta a punta funciona antes de escribir lógica.
 
 Criterios:
 
-- [ ] `cargo test` y el chequeo de tipos de la app pasan en CI.
-- [ ] La API responde en Laravel Cloud y la web en Cloudflare la consume sin error de CORS.
-- [ ] La web carga con los encabezados COOP/COEP y `expo-sqlite` abre una base en el navegador (o queda registrado el plan B).
+- [x] `cargo test` y el chequeo de tipos de la app pasan en CI.
+- [x] La API responde en Laravel Cloud y la web en Cloudflare la consume sin error de CORS.
+- [x] La web carga con los encabezados COOP/COEP y `expo-sqlite` abre una base en el navegador (o queda registrado el plan B).
 
 ## Hito 1 · Registrar y ver movimientos (sin conexión)
 
