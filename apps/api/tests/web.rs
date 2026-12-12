@@ -360,7 +360,7 @@ async fn the_form_rejects_bad_amounts_and_other_users_accounts(app: Application)
         (
             "kind",
             [
-                ("kind", "traslado"),
+                ("kind", "prestamo"),
                 ("account_id", ANA_ACCOUNT),
                 ("amount", "1.000"),
                 ("occurred_on", "2026-12-10"),

@@ -6,13 +6,14 @@ import AppLayout from '../layouts/AppLayout';
 import { formatMoney } from '../lib/money';
 import type { AccountBalance, CategoryOption } from '../types';
 
-type Kind = 'gasto' | 'ingreso';
+type Kind = 'gasto' | 'ingreso' | 'traslado';
 
 type Props = { accounts: AccountBalance[]; categories: CategoryOption[]; today: string };
 
 const KINDS: { value: Kind; label: string }[] = [
     { value: 'gasto', label: 'Gasto' },
     { value: 'ingreso', label: 'Ingreso' },
+    { value: 'traslado', label: 'Traslado' },
 ];
 
 export default function NuevoMovimiento({ accounts, categories, today }: Props) {
@@ -20,6 +21,9 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
     const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
     const currency = accounts.find((account) => account.id === accountId)?.currency ?? 'COP';
     const options = categories.filter((category) => category.kind === kind);
+    const isTransfer = kind === 'traslado';
+    // A transfer goes to another account in the same currency, as in the app.
+    const destinations = accounts.filter((account) => account.id !== accountId && account.currency === currency);
 
     if (accounts.length === 0) {
         return (
@@ -80,7 +84,7 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
                             />
                         </Field>
 
-                        <Field label="Cuenta" error={errors.account_id}>
+                        <Field label={isTransfer ? 'Desde' : 'Cuenta'} error={errors.account_id}>
                             <select
                                 name="account_id"
                                 value={accountId}
@@ -95,16 +99,44 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
                             </select>
                         </Field>
 
-                        <Field label="Categoría" error={errors.category_id}>
-                            <select name="category_id" defaultValue="" className={inputClass(errors.category_id)}>
-                                <option value="">Sin categoría</option>
-                                {options.map((category) => (
-                                    <option key={category.id} value={category.id}>
-                                        {category.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </Field>
+                        {isTransfer ? (
+                            <Field label="Hacia" error={errors.to_account_id}>
+                                {destinations.length === 0 ? (
+                                    <span className="tipo-cuerpo text-tinta-suave">
+                                        Necesitas otra cuenta en {currency} para hacer un traslado.
+                                    </span>
+                                ) : (
+                                    <select
+                                        key={accountId}
+                                        name="to_account_id"
+                                        defaultValue={destinations[0].id}
+                                        className={inputClass(errors.to_account_id)}
+                                    >
+                                        {destinations.map((account) => (
+                                            <option key={account.id} value={account.id}>
+                                                {account.name} · {formatMoney(account.balance_minor, account.currency)}
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+                            </Field>
+                        ) : (
+                            <Field label="Categoría" error={errors.category_id}>
+                                <select
+                                    key={kind}
+                                    name="category_id"
+                                    defaultValue=""
+                                    className={inputClass(errors.category_id)}
+                                >
+                                    <option value="">Sin categoría</option>
+                                    {options.map((category) => (
+                                        <option key={category.id} value={category.id}>
+                                            {category.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Field>
+                        )}
 
                         <Field label="Fecha" error={errors.occurred_on}>
                             <input
@@ -120,8 +152,17 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
                             <input
                                 name="description"
                                 maxLength={255}
-                                placeholder="Almuerzo"
+                                placeholder={isTransfer ? 'Traslado' : 'Almuerzo'}
                                 className={inputClass(errors.description)}
+                            />
+                        </Field>
+
+                        <Field label="Nota (opcional)" error={errors.note}>
+                            <textarea
+                                name="note"
+                                maxLength={1000}
+                                rows={2}
+                                className={`${inputClass(errors.note)} h-auto py-espacio-3`}
                             />
                         </Field>
 
@@ -130,7 +171,7 @@ export default function NuevoMovimiento({ accounts, categories, today }: Props) 
                             disabled={processing}
                             className="tipo-cuerpo-fuerte h-boton-alto rounded-radio-pildora border-[length:var(--trazo-sticker)] border-contorno bg-lulo text-sobre-color shadow-sombra-sticker active:translate-y-espacio-1 active:shadow-none disabled:opacity-60"
                         >
-                            {processing ? 'Guardando…' : 'Guardar movimiento'}
+                            {processing ? 'Guardando…' : isTransfer ? 'Guardar traslado' : 'Guardar movimiento'}
                         </button>
 
                         <Link

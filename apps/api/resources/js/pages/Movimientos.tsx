@@ -20,12 +20,12 @@ function byDay(movements: Movement[]): [string, Movement[]][] {
 export default function Movimientos({ movements, today }: Props) {
     return (
         <AppLayout>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-espacio-3">
                 <h1 className="tipo-titulo-lg">Movimientos</h1>
                 <Link
                     href="/movimientos/nuevo"
                     prefetch
-                    className="tipo-cuerpo-fuerte flex min-h-toque-min items-center rounded-radio-pildora border-[length:var(--trazo-sticker)] border-contorno bg-lulo px-espacio-4 text-sobre-color shadow-sombra-sticker-sm active:translate-y-espacio-1 active:shadow-none"
+                    className="tipo-cuerpo-fuerte flex min-h-toque-min items-center rounded-radio-pildora border-[length:var(--trazo-sticker)] border-contorno bg-lulo px-espacio-4 whitespace-nowrap text-sobre-color shadow-sombra-sticker-sm active:translate-y-espacio-1 active:shadow-none"
                 >
                     Anotar movimiento
                 </Link>

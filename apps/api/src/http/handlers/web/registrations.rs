@@ -1,4 +1,5 @@
 use laravel::auth::Auth;
+use laravel::db;
 use laravel::hash::Password;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page};
@@ -37,13 +38,34 @@ pub async fn create() -> Page {
 }
 
 /// Creates the user with the app's default categories, signs them in and asks for a first account,
-/// since a movement needs one.
+/// since a movement needs one. The user and the categories are stored together or not at all.
 pub async fn store(auth: Auth<User>, Valid(form): Valid<SignUp>) -> laravel::Result<Redirect> {
-    let Some(user) = users::register(form.name.trim(), &form.email, &form.password).await? else {
-        invalid!(email => EMAIL_TAKEN);
+    let mut transaction = db::begin().await?;
+    let created = transaction
+        .scope(async |_| {
+            let Some(user) = users::register(form.name.trim(), &form.email, &form.password).await? else {
+                return Ok(None);
+            };
+            let seeded = ledger::seed_default_categories(user.id).await?;
+            Ok(Some((user, seeded)))
+        })
+        .await?;
+
+    let user = match created {
+        Some((user, true)) => {
+            transaction.commit().await?;
+            user
+        }
+        Some((_, false)) => {
+            transaction.rollback().await?;
+            invalid!(email => "No pudimos crear tu cuenta. Intenta de nuevo en un momento.");
+        }
+        None => {
+            transaction.rollback().await?;
+            invalid!(email => EMAIL_TAKEN);
+        }
     };
 
-    ledger::seed_default_categories(user.id).await?;
     auth.login(&user).await?;
     inertia::flash("toast", "Tu cuenta está lista. Ahora crea la primera cuenta de dinero.")?;
 

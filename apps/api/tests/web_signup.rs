@@ -92,7 +92,7 @@ async fn sign_up_explains_a_taken_email_and_a_short_password(app: Application) {
 
     app.post("/registro")
         .from("/registro")
-        .form([("name", ""), ("email", "luis@example.com"), ("password", "corta")])
+        .form([("name", "   "), ("email", "luis@example.com"), ("password", "corta")])
         .await
         .assert_redirect_back_with_errors(&["name", "password"])
         .assert_guest();
