@@ -57,6 +57,49 @@ export function BotonPrincipal({
   );
 }
 
+/** Secondary button: paper fill with the sticker outline, small hard shadow. */
+export function BotonSecundario({
+  children,
+  onPress,
+  disabled,
+  testID,
+}: {
+  children: string;
+  onPress: () => void;
+  disabled?: boolean;
+  testID?: string;
+}) {
+  const palette = useColors();
+  const s = shadows.stickerSm[useThemeName()];
+  const sombra = { boxShadow: `${s.offsetX}px ${s.offsetY}px ${s.blur}px ${s.color}` };
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.boton,
+        { backgroundColor: palette.papelAlto, borderColor: palette.contorno, opacity: disabled ? 0.5 : 1 },
+        pressed ? styles.presionadoSm : sombra,
+      ]}>
+      <Texto variante="cuerpoFuerte">{children}</Texto>
+    </Pressable>
+  );
+}
+
+/** Inline text action («Ver sesión», «Mostrar»). Underlined, so it is not told apart by color alone. */
+export function Enlace({ children, onPress, testID }: { children: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} testID={testID} hitSlop={spacing['3']} style={styles.enlace}>
+      <Texto variante="cuerpoFuerte" style={styles.subrayado}>
+        {children}
+      </Texto>
+    </Pressable>
+  );
+}
+
 /** Round «+» that opens «Nuevo movimiento». */
 export function BotonMas({ onPress, etiqueta }: { onPress: () => void; etiqueta: string }) {
   const palette = useColors();
@@ -188,6 +231,9 @@ const styles = StyleSheet.create({
   },
   // Pressing lowers the piece by the sticker shadow's height.
   presionado: { transform: [{ translateY: shadows.sticker.claro.offsetY }] },
+  presionadoSm: { transform: [{ translateY: shadows.stickerSm.claro.offsetY }] },
+  enlace: { alignSelf: 'flex-start', minHeight: sizes.toqueMin, justifyContent: 'center' },
+  subrayado: { textDecorationLine: 'underline' },
   mas: {
     width: sizes.toqueMin,
     height: sizes.toqueMin,
