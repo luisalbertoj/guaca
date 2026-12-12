@@ -17,10 +17,10 @@ impl RequestGuard for ApiTokens {
             return Ok(None);
         };
 
-        update!(device {
-            last_used_at: laravel::now()
-        })
-        .await?;
+        let now = laravel::now();
+        if device.needs_last_used_update(now.timestamp()) {
+            update!(device { last_used_at: now }).await?;
+        }
 
         User::find(device.user_id).await
     }
