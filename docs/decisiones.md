@@ -2,6 +2,14 @@
 
 Registro corto de decisiones. Una entrada nueva va arriba; una decisión que cambia no se borra: se marca como reemplazada y se enlaza la nueva.
 
+## 2026-12-12 · Base local del hito 1
+
+- **Drizzle ORM** (`drizzle-orm` 0.45.4, `drizzle-kit` 0.31.11) sobre `expo-sqlite`: esquema tipado en `src/db/schema.ts` y migraciones SQL generadas por `drizzle-kit` y aplicadas al abrir la app.
+- **Web sin plan B**: `expo-sqlite` en web funcionó (migraciones, escrituras con `outbox` en la misma transacción, consultas en vivo y datos que sobreviven a la recarga). La web conserva la base local; el plan B (leer la API en línea) se descarta.
+- **Apertura asíncrona**: en web la base se abre con `openDatabaseAsync` una sola vez por ejecución y después se envuelve con Drizzle. `openDatabaseSync` al cargar el módulo falla porque el worker de SQLite aún no termina de cargar.
+- **Saldos calculados en el cliente**: saldo inicial + suma de movimientos, sobre una consulta en vivo de todas las filas. Alcanza para el MVP; si crece el volumen se pasa a un `SUM` agrupado en SQL.
+- **Seed solo en desarrollo** (`__DEV__`) y solo si no hay cuentas.
+
 ## 2026-12-12 · Web en Cloudflare y backend en Laravel Cloud
 
 Reemplaza al VPS con Docker Compose y Caddy de la primera versión de la arquitectura.

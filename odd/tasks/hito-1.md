@@ -19,13 +19,16 @@ Branch: `feat/hito-1`. Delivery: one PR against `main` (`ask-on-risk` if it grow
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S8, S9 | inline + browser | in progress | Spike: Drizzle + migrations + transaction with outbox on web export |
-| T2 | S2, S7 | inline | pending | |
-| T3 | S1, S4, S6, S8 | inline | pending | Schema, repositories, balances, seed |
-| T4 | S3, S5 | inline + browser | pending | Screens |
-| T5 | all | inline | pending | Docs, plan closed, PR |
+| T1 | S1, S8, S9 | inline + browser | done | Async open + Drizzle migrations + transactional outbox write + live query work on web; plan B dropped |
+| T2 | S2, S7 | inline | done | `money.test.ts` RED (missing module) then GREEN; 2^53+1, 1,10+2,20, 0,10+0,20, 1000×0,01 |
+| T3 | S1, S4, S6, S8 | inline | done | Schema, repository, ledger, seed; seed balances 4.850.000 / 1.320.000 / 180.000 / −1.240.000 |
+| T4 | S3, S5, S6 | inline + browser | done | Cuentas, Movimientos (`lista.ts`, RED then GREEN) and Nuevo movimiento (`formulario.ts`); browser run below |
+| T5 | all | inline | done | decisiones, despliegue, plan (closed), AGENTS gotchas; PR against main |
 
 ## Log
 
 - L1 (2026-12-12) User request: after milestone 0, continue with milestone 1 (full prompt in docs/arranque-sesion-local.md).
 - L2 (2026-12-12) Milestone 0 closed in PR #2 (open, waiting for the user). This branch starts from `origin/main` (0d4d0d3).
+- L3 (2026-12-12) Browser check (dev server, 375×812): from the form, gasto $20.000 Transporte/Efectivo, ingreso $300.000 Salario/Billetera digital, traslado $1.000.000 Ahorros→Efectivo. Balances went from 4.850.000 / 1.320.000 / 180.000 to 3.850.000 / 1.620.000 / 1.160.000; net worth 5.110.000 → 5.390.000 (the transfer moves nothing). Day total +$248.000 = 300.000 − 20.000 − 32.000, transfer left out (S6). Outbox 31 = 26 seed + 1 + 1 + 3. Data survives a full reload. The local API was down during the run ("Failed to fetch"), so the saves did not depend on the network; airplane mode on a real phone was not tested.
+- L4 (2026-12-12) Dev-only gotcha: the Expo CLI serves `/` without COOP/COEP (ManifestMiddleware runs before Metro's enhanceMiddleware), so a full load of `/` fails with "SharedArrayBuffer is not defined"; other routes work and production `/` has the headers. Documented in AGENTS.md and despliegue.md. Also fixed: a single shared open promise (strict mode ran the effect twice).
+- L5 (2026-12-12) Deferred: «Se repite cada mes» switch and a native date picker (the form uses a YYYY-MM-DD text field).
