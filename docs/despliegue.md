@@ -96,7 +96,9 @@ En `app.json`, `expo.web.output` va en `"single"` (SPA): todas las rutas las res
 
 **Comprobado** en la documentación de `expo-sqlite` del SDK 58 (`npx @expo/agent-cli docs:sync`, `sdk/sqlite.md`): son esos dos encabezados, Metro necesita `wasm` en `resolver.assetExts` y el servidor de desarrollo los mismos encabezados vía `enhanceMiddleware` (está en `apps/mobile/metro.config.js`). Con `credentialless`, las imágenes y fuentes de otros orígenes cargan sin cookies; las fuentes de Guaca van empaquetadas, así que no afecta. Las llamadas `fetch` a la API funcionan porque usan CORS.
 
-Plan B descartado en el hito 1: `expo-sqlite` en web funcionó y la web conserva la base local (ver `docs/decisiones.md`, «Base local del hito 1»). En el servidor de desarrollo, `/` lo sirve el `ManifestMiddleware` del CLI de Expo antes del middleware de Metro, así que llega sin COOP/COEP y la base no abre al cargar esa ruta; cualquier otra ruta (`/movimientos`) sí los trae. En producción `/` sí los lleva (`_headers` cubre `/*`).
+Plan B descartado en el hito 1 (y comprobado en producción con el build del hito 1): `expo-sqlite` en web funcionó y la web conserva la base local (ver `docs/decisiones.md`, «Base local del hito 1»). En el servidor de desarrollo, `/` lo sirve el `ManifestMiddleware` del CLI de Expo antes del middleware de Metro, así que llega sin COOP/COEP y la base no abre al cargar esa ruta; cualquier otra ruta (`/movimientos`) sí los trae. En producción `/` sí los lleva (`_headers` cubre `/*`).
+
+Límite conocido de la web: la base vive en OPFS y solo una página a la vez puede tenerla abierta. Si otra pestaña (o una página que el navegador no soltó) la tiene, la app muestra «No pudimos abrir tus datos» con el detalle `Access Handles cannot be created...`. Pasó en el navegador de pruebas tras varias recargas; en Brave limpio, el mismo build abrió bien. Pendiente: detectar la otra pestaña y decirlo con un texto claro.
 
 ### Publicación con Wrangler
 
@@ -127,7 +129,7 @@ Dominio: en el panel del Worker, agregar `app.<dominio>` como dominio personaliz
 
 | Secreto o variable de GitHub | Uso |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` (secreto) | Token con permiso *Workers Scripts: Edit* en la cuenta. **Pendiente**: lo crea y carga el dueño de la cuenta; hasta entonces `web.yml` falla y la web se publica a mano con `npx wrangler deploy` |
+| `CLOUDFLARE_API_TOKEN` (secreto) | Token «guaca-web GitHub Actions» (plantilla *Editar Cloudflare Workers*, solo esta cuenta, sin permisos de zona, sin vencimiento). Cargado el 2026-12-12; verificado: `web.yml` publicó el commit del hito 1 |
 | `CLOUDFLARE_ACCOUNT_ID` (variable) | Cuenta de Cloudflare |
 | `EXPO_PUBLIC_API_URL` (variable) | `https://api.<dominio>`; hoy `https://guaca-production-kghjrh.laravel.cloud` |
 
