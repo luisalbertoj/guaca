@@ -34,7 +34,8 @@ const config: ExpoConfig = {
     favicon: './assets/images/favicon.png',
   },
   plugins: [
-    'expo-router',
+    // One web bundle: per-route chunks (the SDK 58 default) left a blank screen on the first visit to each tab.
+    ['expo-router', { asyncRoutes: { web: false } }],
     'expo-sqlite',
     'expo-secure-store',
     [
