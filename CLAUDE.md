@@ -51,7 +51,7 @@ docs/
 ## Entorno de agentes (según la guía `development.md` de Laravel Rust)
 
 - `apps/api/AGENTS.md` es la guía del backend; `apps/api/CLAUDE.md` la importa (`@AGENTS.md`). Léela antes de tocar `apps/api`.
-- Las skills del framework viven en `apps/api/.agents/skills/` y se exponen a Claude Code con enlaces en `.claude/skills/`. Cárgalas según el área (modelos, validación, auth, colas, pruebas, actualización). La skill `inertia-frontend` se quitó: la API no tiene frontend.
+- Las skills del framework viven en `apps/api/.agents/skills/` y se exponen a Claude Code con enlaces en `.claude/skills/`. Cárgalas según el área (modelos, validación, auth, colas, pruebas, actualización). La skill `inertia-frontend` cubre las páginas web de prueba renderizadas con Inertia + React (`apps/api/resources/`).
 - Ruta de la shell: `rustc`, `cargo` y `laravel` deben estar en el `PATH` (en esta Mac, `rustup` de Homebrew deja los binarios en `/opt/homebrew/opt/rustup/bin` y el CLI de Laravel en `~/.laravel/bin`).
 - `apps/api/.cargo/config.toml` usa la caché de build compartida de Laravel (`~/.cargo/build/laravel-rust`): los worktrees no recompilan las dependencias. Para limpiar, `cargo clean --workspace`, nunca `cargo clean` a secas.
 

@@ -2,6 +2,18 @@
 
 Registro corto de decisiones. Una entrada nueva va arriba; una decisión que cambia no se borra: se marca como reemplazada y se enlaza la nueva.
 
+## 2026-12-12 · Prueba de una web renderizada por Laravel Rust (Inertia + React)
+
+Experimento para conocer cómo renderiza Laravel Rust, al lado de la web offline-first de Expo (que sigue siendo la web del producto).
+
+- **Dónde**: dentro del mismo binario `guaca` (`apps/api`), con el cableado del esqueleto de `laravel new --rust` 0.3.0 (Vite Plus, React 19, Inertia v3, Tailwind v4). Rutas web: `/entrar`, `/`, `/movimientos`, `/movimientos/nuevo`, `/cuentas`, `/salir`. La API sigue bajo `/api/v1` sin cambios.
+- **En línea, no offline-first**: estas páginas leen y escriben Postgres en cada petición; no hay SQLite ni `outbox`. Por eso no reemplazan la app: sirven para comparar el modelo de renderizado.
+- **Misma cuenta y mismos datos**: sesión con cookie (guard de sesión del framework) usando el mismo correo y contraseña de la app; cada consulta se filtra por el usuario de la sesión, y la llave de las filas sigue siendo `(user_id, id)`. Saldos calculados (saldo inicial + movimientos).
+- **Escrituras por la sincronización**: «Nuevo movimiento» guarda con la misma acción de `POST /sync/push` (bloqueo por usuario, `seq`, `version`, regla de conflictos), con id UUID v7 generado en el servidor. Así los teléfonos lo reciben en su siguiente pull.
+- **Fecha local fija en UTC−5** (Colombia no cambia de hora) para el resumen del mes y la fecha por defecto del formulario.
+- **Tema desde los tokens**: `npm run theme` en `apps/api` genera `resources/css/theme.css` (tema de Tailwind) y `resources/js/colors.ts` desde `design/tokens.json`; CI revisa que estén al día.
+- **SSR opcional**: con `INERTIA_SSR=true` y el servidor `node bootstrap/ssr/app.js` corriendo, la primera carga llega renderizada desde el servidor; si el servidor de SSR no está, el framework cae a renderizado en el navegador. Activarlo en Laravel Cloud (build de npm y proceso de SSR) queda pendiente de decisión porque puede costar.
+
 ## 2026-12-12 · Sesión y sincronización (hito 2)
 
 - **Sesión opcional.** Guaca funciona sin cuenta; entrar solo activa la sincronización. Así la primera apertura sin señal no bloquea nada. Lo anotado antes de entrar se sube a la cuenta con la que se entra.
