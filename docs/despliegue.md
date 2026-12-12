@@ -7,7 +7,12 @@
 | DNS | Cloudflare | `<dominio>` |
 | App móvil | EAS Build / EAS Update | tiendas |
 
-`<dominio>` está por definir. Hasta tenerlo se usan los subdominios que dan las plataformas (`*.laravel.cloud` y `*.workers.dev`).
+`<dominio>` está por definir. Hasta tenerlo se usan los subdominios que dan las plataformas:
+
+| Pieza | URL de producción (2026-12-12) |
+|---|---|
+| API | `https://guaca-production-kghjrh.laravel.cloud` |
+| Web | `https://guaca-web.luisalbertoj-tober.workers.dev` |
 
 Marcas en este documento:
 
@@ -19,37 +24,39 @@ Marcas en este documento:
 ### Crear la aplicación
 
 1. En Laravel Cloud, crear una aplicación conectada al repositorio de GitHub `guaca`, rama `main`.
-2. El backend vive en `apps/api`, no en la raíz. **[verificar]** si Cloud permite fijar una carpeta raíz para la aplicación. Si no la permite, los comandos de build y deploy hacen `cd apps/api` y la ruta del binario se ajusta a lo que Cloud espere; si eso tampoco funciona, la alternativa es mover el backend a un repositorio propio (`guaca-api`) y dejarlo anotado en `docs/decisiones.md`.
+2. El backend vive en `apps/api`, no en la raíz. **Comprobado (2026-12-12)**: al crear la aplicación, Cloud deja elegir la carpeta (`/apps/api`) y detecta el proyecto como Laravel Rust. Ojo: el selector de carpeta lee solo la rama por defecto del repositorio, así que `apps/api` tiene que existir en `main` antes de crear la aplicación. La rama de despliegue se cambia después en *Settings → General → Git branch*.
 3. Comandos **[guía]** (`docs/deployment.md`, sección «Deploying to Laravel Cloud»):
 
    ```shell
    # Build
    cargo build --release
    # Deploy (Cloud lo corre una vez por despliegue, con cualquier número de instancias)
-   guaca migrate --force
+   /var/www/bin/guaca migrate --force
    ```
 
-   La guía también pone `npm ci && npm run build` en el build. Ese paso es del frontend Inertia que trae el esqueleto; Guaca no lo usa. Si se quita el frontend del esqueleto, se quita esa línea.
+   El esqueleto traía un frontend Inertia; se quitó en el hito 0, así que el build es solo `cargo build --release`. Cloud propone por defecto ese build, el inicio `/var/www/bin/guaca` y el deploy comentado; en *Settings → Deployments* se deja el deploy como `/var/www/bin/guaca migrate --force`.
 4. Cloud le da a la app la dirección y el puerto donde escuchar y genera un `APP_KEY` por ambiente: no se configuran `SERVER_HOST`, `SERVER_PORT` ni `APP_KEY` **[guía]**.
 
 ### Recursos
 
 | Recurso | Configuración |
 |---|---|
-| Postgres | Base Postgres administrada, conectada al ambiente. **[verificar]** qué variables inyecta Cloud y que coincidan con lo que lee el framework (`DATABASE_URL` o `DB_*`). |
+| Postgres | Serverless Postgres 18 («Dev»: ¼ vCPU, duerme a los 300 s). **Comprobado**: Cloud inyecta `DATABASE_URL`, que es lo que lee `Database::from_env`; se agrega `DB_CONNECTION=postgres` como variable propia. |
 | Colas | Colas administradas. En `Cargo.toml` se activa el feature `sqs` de `laravel-rust` y se define `QUEUE_CONNECTION=cloud` **[guía]**. Cola estándar, **no FIFO**: los workflows necesitan trabajos diferidos y FIFO no los admite **[guía]**. |
 | Planificador | Activar el interruptor **Scheduler** del clúster de la app: Cloud corre `schedule:run` cada minuto y despierta la app aunque esté apagada por inactividad **[guía]**. |
-| Archivos | Un bucket **privado** de Object Storage para los extractos, conectado al ambiente con nombre de disco `extractos`. El framework lo registra solo con ese nombre de disco **[guía]**. |
+| Archivos | Bucket **privado** `guaca-extractos`, conectado con nombre de disco `extractos` y marcado como disco por defecto. Cloud inyecta `FILESYSTEM_DISK` y `LARAVEL_CLOUD_DISK_CONFIG`; el framework registra el disco con ese nombre sin features extra **[guía]**. |
 | Escala a cero | Activarla en el ambiente de producción. La primera petición después de un rato quieto tarda más: la app debe tolerarlo (la sincronización ya es en segundo plano). |
 
 ### Variables de ambiente
 
 | Variable | Valor | Nota |
 |---|---|---|
-| `APP_ENV` | `production` | |
-| `QUEUE_CONNECTION` | `cloud` | [guía] |
+| `APP_ENV`, `APP_DEBUG`, `APP_URL` | los inyecta Cloud | **Comprobado** en el panel: `production`, `false` y la URL `*.laravel.cloud` del ambiente. `APP_URL` importa: en producción el framework solo atiende ese host |
+| `APP_KEY` | lo genera Cloud | Aparece entre las variables propias del ambiente, no entre las inyectadas |
+| `DB_CONNECTION` | `postgres` | `DATABASE_URL` lo inyecta Cloud |
+| `QUEUE_CONNECTION` | `cloud` | [guía]; Cloud también la inyecta y el panel avisa que se sobrescribe |
 | `CACHE_STORE` | `database` | Compartida entre instancias; la necesita `on_one_runner` [guía] |
-| `WORKFLOW_STORE` | `database` | Tablas creadas con `workflow::tables!` [guía] |
+| `WORKFLOW_STORE` | `database` | Pendiente: se agrega cuando existan las tablas de `workflow::tables!` [guía] |
 | `CORS_ALLOWED_ORIGINS` | `https://app.<dominio>,https://guaca-web.<cuenta>.workers.dev` | Variable propia: la lee la configuración de CORS de la app |
 | `EXPO_ACCESS_TOKEN` | secreto | Para la API de notificaciones push de Expo (fase 3) |
 
@@ -61,8 +68,8 @@ Agregar `api.<dominio>` como dominio personalizado en Laravel Cloud y crear en C
 
 ### Comprobación
 
-- `GET https://api.<dominio>/api/v1/health` responde `200` con la versión desplegada (endpoint que se crea en el hito 0).
-- En el panel de Cloud: el despliegue corrió `migrate --force`, la cola procesa un trabajo de prueba y el planificador registra ejecuciones.
+- `GET https://api.<dominio>/api/v1/health` responde `200` con la versión desplegada. **Comprobado** en `*.laravel.cloud`: `{"status":"ok","version":"0d4d0d3cbab9"}` (el SHA del merge desplegado, que `build.rs` toma del entorno de build o de git). Primera petición tras el despliegue: unos 2 s; las siguientes, 0,3 s (el arranque en frío tras escalar a cero no se midió aparte).
+- En el panel de Cloud: el despliegue corrió `migrate --force` (**comprobado**: «3 migrations ran» en el log de *Running deploy commands*). Queda pendiente ver la cola procesar un trabajo y el planificador registrar ejecuciones: la API aún no tiene trabajos propios; se comprueba con el primer trabajo real (importación de extractos).
 
 ## 2. Web en Cloudflare
 
@@ -87,7 +94,7 @@ En `app.json`, `expo.web.output` va en `"single"` (SPA): todas las rutas las res
   Cross-Origin-Embedder-Policy: credentialless
 ```
 
-**[verificar]** en la documentación de `expo-sqlite` del SDK instalado: los encabezados exactos, la configuración de Metro para servir `.wasm` y los mismos encabezados en el servidor de desarrollo. Con `credentialless`, las imágenes y fuentes de otros orígenes cargan sin cookies; las fuentes de Guaca van empaquetadas, así que no afecta. Las llamadas `fetch` a la API funcionan porque usan CORS.
+**Comprobado** en la documentación de `expo-sqlite` del SDK 58 (`npx @expo/agent-cli docs:sync`, `sdk/sqlite.md`): son esos dos encabezados, Metro necesita `wasm` en `resolver.assetExts` y el servidor de desarrollo los mismos encabezados vía `enhanceMiddleware` (está en `apps/mobile/metro.config.js`). Con `credentialless`, las imágenes y fuentes de otros orígenes cargan sin cookies; las fuentes de Guaca van empaquetadas, así que no afecta. Las llamadas `fetch` a la API funcionan porque usan CORS.
 
 Si `expo-sqlite` en web no resulta estable, el plan B es que la web no tenga base local y lea directo de la API (solo en línea). Se decide en el hito 1 y se anota en `docs/decisiones.md`.
 
@@ -110,7 +117,7 @@ Si `expo-sqlite` en web no resulta estable, el plan B es que la web no tenga bas
 npx wrangler deploy
 ```
 
-**[verificar]** que los assets estáticos de Workers respeten el archivo `_headers`. Si no lo hacen, la alternativa es Cloudflare Pages, que sí usa `_headers`, con el mismo `dist/`.
+**Comprobado (2026-12-12)**: los assets estáticos de Workers respetan `_headers`. `curl -I` a `/` y a `/movimientos` (ruta resuelta por el modo SPA) devuelve `cross-origin-opener-policy: same-origin` y `cross-origin-embedder-policy: credentialless`, primero con `wrangler dev` y luego en producción. No hace falta Cloudflare Pages.
 
 Dominio: en el panel del Worker, agregar `app.<dominio>` como dominio personalizado.
 
@@ -120,9 +127,9 @@ Dominio: en el panel del Worker, agregar `app.<dominio>` como dominio personaliz
 
 | Secreto o variable de GitHub | Uso |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` (secreto) | Token con permiso *Workers Scripts: Edit* en la cuenta |
+| `CLOUDFLARE_API_TOKEN` (secreto) | Token con permiso *Workers Scripts: Edit* en la cuenta. **Pendiente**: lo crea y carga el dueño de la cuenta; hasta entonces `web.yml` falla y la web se publica a mano con `npx wrangler deploy` |
 | `CLOUDFLARE_ACCOUNT_ID` (variable) | Cuenta de Cloudflare |
-| `EXPO_PUBLIC_API_URL` (variable) | `https://api.<dominio>` |
+| `EXPO_PUBLIC_API_URL` (variable) | `https://api.<dominio>`; hoy `https://guaca-production-kghjrh.laravel.cloud` |
 
 ## 3. App móvil
 
@@ -130,9 +137,9 @@ Fuera del alcance del primer despliegue. Cuando toque: `eas build` por plataform
 
 ## Checklist del primer despliegue (hito 0)
 
-- [ ] `apps/api` creado con `laravel new` (Rust), versión del crate fijada exacta en `Cargo.toml`.
-- [ ] Endpoint `GET /api/v1/health` y CORS configurado.
-- [ ] Aplicación en Laravel Cloud con Postgres, colas, Scheduler y bucket; primer despliegue verde.
-- [ ] `apps/mobile` creado con Expo Router; pantalla que llama a `/health` y muestra la versión.
-- [ ] Web publicada en Cloudflare con `_headers`; desde el navegador, la web llama a la API sin error de CORS.
-- [ ] Este documento actualizado: cada **[verificar]** resuelto queda como hecho comprobado o con su alternativa.
+- [x] `apps/api` creado con `laravel new` (Rust), versión del crate fijada exacta en `Cargo.toml`.
+- [x] Endpoint `GET /api/v1/health` y CORS configurado.
+- [x] Aplicación en Laravel Cloud con Postgres, colas, Scheduler y bucket; primer despliegue verde.
+- [x] `apps/mobile` creado con Expo Router; pantalla que llama a `/health` y muestra la versión.
+- [x] Web publicada en Cloudflare con `_headers`; desde el navegador, la web llama a la API sin error de CORS (`crossOriginIsolated` en `true`, versión de la API visible, SQLite 3.53.3 abierto, sin errores en consola).
+- [x] Este documento actualizado: cada **[verificar]** que tocó el hito 0 quedó como hecho comprobado. Sigue abierto el del dominio propio, que se resuelve cuando haya `<dominio>`.

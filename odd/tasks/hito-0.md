@@ -17,11 +17,11 @@ Test runners: `cargo test` (apps/api, local Postgres), `tsc` + ESLint + Jest (ap
 
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
-| T1 | S1, S7 | inline | in progress | |
-| T2 | S2 | inline | pending | |
-| T3 | S3 | inline | pending | |
-| T4 | S4, S5 | inline + browser | pending | |
-| T5 | S6 | inline | pending | |
+| T1 | S1, S7 | inline | done | 15ceae3, 2c991b6, f4a8c93, 96fb660 |
+| T2 | S2 | inline | done | 64a6728, 6d6aa3d |
+| T3 | S3 | inline | done | 2f83d70; PR #1 CI green, merged as 0d4d0d3 |
+| T4 | S4, S5 | inline + browser | done | Cloud deploys 1 and 2 green; web on workers.dev; checks in L5 |
+| T5 | S6 | inline | done | feat/hito-0-cierre: docs updated, milestone closed |
 
 ## Log
 
@@ -29,3 +29,5 @@ Test runners: `cargo test` (apps/api, local Postgres), `tsc` + ESLint + Jest (ap
 - L2 (2026-12-12) User: Cloudflare and Laravel Cloud sessions are open in Brave for publishing.
 - L3 (2026-12-12) User: S7.
 - L4 (2026-12-12) Tools: rustc 1.100 (Homebrew rustup, keg-only), Laravel CLI 0.5.5 installed, Node 24.16, Expo CLI 58.1.25, wrangler 4.173 logged in, Postgres 17 local. GitHub repo already existed and is public.
+- L5 (2026-12-12) Production checks: `curl /api/v1/health` returned 200 with `{"status":"ok","version":"0d4d0d3cbab9"}`; the deploy log reports "3 migrations ran"; CORS sends allow-origin for the workers.dev origin only, and preflight succeeds. Workers serves COOP/COEP on `/` and `/movimientos`. In the browser: crossOriginIsolated=true, the API version is shown, SQLite 3.53.3 opens, and the console has no errors.
+- L6 (2026-12-12) Pending, outside the agent: the CLOUDFLARE_API_TOKEN GitHub secret (the user creates it). Not yet observed: a queue job running and a scheduler execution (no jobs exist yet).
