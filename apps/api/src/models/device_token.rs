@@ -12,6 +12,10 @@ const TOKEN_LENGTH: usize = 48;
 /// Web tokens live in `localStorage`, so they expire; native apps keep theirs in secure storage.
 const WEB_TOKEN_DAYS: i64 = 30;
 
+/// How stale `last_used_at` may get. Writing it on every request made each authenticated request
+/// an UPDATE of the same row; once a minute is plenty for "used 5 minutes ago".
+const LAST_USED_PRECISION_SECONDS: i64 = 60;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "snake_case")]
@@ -59,6 +63,12 @@ impl DeviceToken {
         let device = Self::first_where(Self::token_hash.eq(hash(token))).await?;
 
         Ok(device.filter(|device| !device.is_expired()))
+    }
+
+    /// Whether `last_used_at` is missing or older than [`LAST_USED_PRECISION_SECONDS`].
+    pub fn needs_last_used_update(&self, now: Timestamp) -> bool {
+        self.last_used_at
+            .is_none_or(|used| now.as_second() - used.as_second() >= LAST_USED_PRECISION_SECONDS)
     }
 
     pub fn is_expired(&self) -> bool {

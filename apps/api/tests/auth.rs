@@ -195,6 +195,38 @@ async fn me_returns_the_user_and_the_calling_device(app: Application) {
     assert!(last_used.is_some(), "the guard records when the token was used");
 }
 
+async fn last_used_at(device_id: u64) -> Option<String> {
+    laravel::db::query!("SELECT last_used_at::text FROM device_tokens WHERE id = {device_id}")
+        .scalar()
+        .await
+        .unwrap()
+}
+
+#[laravel::test]
+async fn the_guard_records_token_use_at_most_once_a_minute(app: Application) {
+    let phone = register(&app, "ana@example.com", "android").await;
+
+    app.get("/api/v1/auth/me").token(&phone.token).await.assert_ok();
+    let first = last_used_at(phone.device_id).await;
+    assert!(first.is_some(), "the first use is recorded");
+
+    app.travel(30.seconds());
+    app.get("/api/v1/auth/me").token(&phone.token).await.assert_ok();
+    assert_eq!(
+        last_used_at(phone.device_id).await,
+        first,
+        "a use within a minute writes nothing"
+    );
+
+    app.travel(31.seconds());
+    app.get("/api/v1/auth/me").token(&phone.token).await.assert_ok();
+    let later = last_used_at(phone.device_id).await;
+    assert!(
+        later > first,
+        "a use over a minute later is recorded: {first:?} then {later:?}"
+    );
+}
+
 #[laravel::test]
 async fn requests_without_a_valid_token_are_unauthorized(app: Application) {
     app.get("/api/v1/auth/me").await.assert_unauthorized();

@@ -9,7 +9,7 @@ Read the repository's root `CLAUDE.md` and `docs/` (architecture, plan, deployme
 - `src/app.rs` — Application configuration (`Application::configure()`), migrations, auth, routing (API prefix `/api/v1`), health route `/up`.
 - `src/routes/` — Route definitions. `api.rs` holds every public endpoint; `web.rs` only has a 404 fallback.
 - `src/http/handlers/` — Request handlers organized by resource (`auth/`, `sync/`). Keep them thin: validate and delegate.
-- `src/http/guards.rs` — `ApiTokens`, the bearer-token `RequestGuard` (SHA-256 lookup, expiry, `last_used_at`).
+- `src/http/guards.rs` — `ApiTokens`, the bearer-token `RequestGuard` (SHA-256 lookup, expiry, `last_used_at` written at most once a minute).
 - `src/http/middleware/` — `throttle_credentials` (5 register/login attempts per minute per email + IP).
 - `src/domain/` — Pure Rust (no framework types): `money` and `sync` (conflict rule, payload validation, cursors).
 - `src/actions/sync.rs` — Push and pull against the database, one per-user advisory lock per push.
