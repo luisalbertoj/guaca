@@ -62,10 +62,10 @@ Validation errors: 422 {message, errors:{field:[msg]}} as the framework renders 
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S1 | inline (parent) | in progress | |
-| T2 | S2–S9, S13, S14 (server tests) | delegated writer A (`apps/api`, `packages/contracts`) — parallel unit | pending | |
-| T3 | S10–S12 + S1 UI | delegated writer B (`apps/mobile`) — parallel unit | pending | |
-| T4 | S14 two devices, revocation | inline (parent): web on two origins against local API | pending | |
+| T1 | S1 | inline (parent) | done | 02a74d9 |
+| T2 | S2–S9, S13, S14 (server tests) | delegated writer A (`apps/api`, `packages/contracts`) — parallel unit | done (54 cargo tests) | 611d695 |
+| T3 | S10–S12 + S1 UI | delegated writer B (`apps/mobile`) — parallel unit | done (137 jest tests) | f6387e5, 3dd6c7f |
+| T4 | S14 two devices, revocation | inline (parent): web on two origins against local API | done in Chromium; WebKit sync hangs | — |
 | T5 | docs (decisiones, arquitectura, plan, despliegue) + PR | inline (parent) | pending | |
 
 Route evidence: T2 and T3 are independent units with disjoint edit surfaces, each several files and well over 100 lines, launched together (Writer trigger a). Risk: item 1 (new migrations), item 2 (auth, tokens), item 4 (sync ordering) → independent verifier after T4.
@@ -74,3 +74,5 @@ Route evidence: T2 and T3 are independent units with disjoint edit surfaces, eac
 
 L1 (2026-12-12, user): "Haz el diseño del login y lo faltante para que quede todo listo"
 L2 (2026-12-12): Read as: hito 2 complete (login design + auth + sync + app). Decisions: optional login, self-serve registration, composite key `(user_id, id)` on the server, fixed ids for default categories, server-assigned `seq` cursor. Production account creation is left to the user (no password typed by the agent).
+L3 (2026-12-12, user): "Sigue en blanco. Por ahora termina la implementación. Gasta el tema del login, deja todo listo y luego miramos por qué no me carga."
+L4 (2026-12-12): T4 in Chromium against the local API: device A created Nequi before signing in, then signed in; device B saw it, with 8 categories on the server (no duplicates). B recorded −$45.000 and A pulled it. B revoked A, and A showed «Tu sesión se cerró…» and kept its data. In WebKit (Playwright, iPhone 15 emulation) the pull transaction fails with `Sync operation timeout` from expo-sqlite's web worker channel. Pending together with the iPhone Safari blank screen. Dev sample data is now opt-in (`EXPO_PUBLIC_SEED=1`) so Expo Go never pushes it to a real account.

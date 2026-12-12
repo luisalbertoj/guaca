@@ -43,9 +43,9 @@ Criterios:
 
 Criterios:
 
-- [ ] Pruebas `#[laravel::test]`: un `op_id` repetido no se aplica dos veces; un usuario no puede leer ni escribir datos de otro.
-- [ ] Dos dispositivos (por ejemplo, teléfono y web) terminan con los mismos datos después de sincronizar.
-- [ ] Revocar el token de un dispositivo corta su sincronización.
+- [x] Pruebas `#[laravel::test]`: un `op_id` repetido no se aplica dos veces; un usuario no puede leer ni escribir datos de otro. (`tests/sync.rs`)
+- [x] Dos dispositivos (por ejemplo, teléfono y web) terminan con los mismos datos después de sincronizar. Comprobado en local con dos orígenes web en Chromium (2026-12-12). En WebKit la sincronización se cuelga: pendiente con Safari en iPhone.
+- [x] Revocar el token de un dispositivo corta su sincronización. Comprobado en local: el dispositivo revocado muestra «Tu sesión se cerró» y conserva sus datos.
 
 ## Hito 3 · Presupuestos e Inicio
 
