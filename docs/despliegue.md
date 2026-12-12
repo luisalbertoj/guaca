@@ -91,10 +91,10 @@ En `app.json`, `expo.web.output` va en `"single"` (SPA): todas las rutas las res
 ```text
 /*
   Cross-Origin-Opener-Policy: same-origin
-  Cross-Origin-Embedder-Policy: credentialless
+  Cross-Origin-Embedder-Policy: require-corp
 ```
 
-**Comprobado** en la documentación de `expo-sqlite` del SDK 58 (`npx @expo/agent-cli docs:sync`, `sdk/sqlite.md`): son esos dos encabezados, Metro necesita `wasm` en `resolver.assetExts` y el servidor de desarrollo los mismos encabezados vía `enhanceMiddleware` (está en `apps/mobile/metro.config.js`). Con `credentialless`, las imágenes y fuentes de otros orígenes cargan sin cookies; las fuentes de Guaca van empaquetadas, así que no afecta. Las llamadas `fetch` a la API funcionan porque usan CORS.
+**Comprobado** en la documentación de `expo-sqlite` del SDK 58 (`npx @expo/agent-cli docs:sync`, `sdk/sqlite.md`): son esos dos encabezados, Metro necesita `wasm` en `resolver.assetExts` y el servidor de desarrollo los mismos encabezados vía `enhanceMiddleware` (está en `apps/mobile/metro.config.js`). La documentación propone `credentialless`, pero Safari (y con él todo navegador en iOS) no lo soporta: sin aislamiento no hay `SharedArrayBuffer` y la base no abre. Por eso va `require-corp`: todo recurso de otro origen tiene que venir con CORS o `Cross-Origin-Resource-Policy`. Hoy no hay ninguno: fuentes, JS y wasm se sirven desde el mismo origen, y las llamadas `fetch` a la API usan CORS.
 
 Plan B descartado en el hito 1 (y comprobado en producción con el build del hito 1): `expo-sqlite` en web funcionó y la web conserva la base local (ver `docs/decisiones.md`, «Base local del hito 1»). En el servidor de desarrollo, `/` lo sirve el `ManifestMiddleware` del CLI de Expo antes del middleware de Metro, así que llega sin COOP/COEP y la base no abre al cargar esa ruta; cualquier otra ruta (`/movimientos`) sí los trae. En producción `/` sí los lleva (`_headers` cubre `/*`).
 
@@ -119,7 +119,7 @@ Límite conocido de la web: la base vive en OPFS y solo una página a la vez pue
 npx wrangler deploy
 ```
 
-**Comprobado (2026-12-12)**: los assets estáticos de Workers respetan `_headers`. `curl -I` a `/` y a `/movimientos` (ruta resuelta por el modo SPA) devuelve `cross-origin-opener-policy: same-origin` y `cross-origin-embedder-policy: credentialless`, primero con `wrangler dev` y luego en producción. No hace falta Cloudflare Pages.
+**Comprobado (2026-12-12)**: los assets estáticos de Workers respetan `_headers`. `curl -I` a `/` y a `/movimientos` (ruta resuelta por el modo SPA) devuelve `cross-origin-opener-policy: same-origin` y `cross-origin-embedder-policy` (hoy `require-corp`), primero con `wrangler dev` y luego en producción. No hace falta Cloudflare Pages.
 
 Dominio: en el panel del Worker, agregar `app.<dominio>` como dominio personalizado.
 
