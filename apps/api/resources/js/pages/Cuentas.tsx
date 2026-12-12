@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 
+import BigAmount from '../components/BigAmount';
 import Empty from '../components/Empty';
 import AppLayout from '../layouts/AppLayout';
 import { formatMoney } from '../lib/money';
@@ -35,13 +36,21 @@ export default function Cuentas({ accounts, net_worth }: Props) {
             <section className="flex flex-col gap-espacio-2 rounded-radio-xl bg-esmeralda p-espacio-6 text-claro-papel">
                 <span className="tipo-recibo uppercase">Patrimonio neto</span>
                 {net_worth.length === 0 ? (
-                    <span className="tipo-monto-xl">{formatMoney('0', 'COP')}</span>
+                    <BigAmount amountMinor="0" currency="COP" />
                 ) : (
-                    net_worth.map((total, index) => (
-                        <span key={total.currency} className={index === 0 ? 'tipo-monto-xl' : 'tipo-cifra'}>
-                            {formatMoney(total.amount_minor, total.currency)}
-                        </span>
-                    ))
+                    net_worth.map((total, index) =>
+                        index === 0 ? (
+                            <BigAmount
+                                key={total.currency}
+                                amountMinor={total.amount_minor}
+                                currency={total.currency}
+                            />
+                        ) : (
+                            <span key={total.currency} className="tipo-cifra">
+                                {formatMoney(total.amount_minor, total.currency)}
+                            </span>
+                        ),
+                    )
                 )}
             </section>
 
