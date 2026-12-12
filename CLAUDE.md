@@ -55,6 +55,9 @@ docs/
 - Ruta de la shell: `rustc`, `cargo` y `laravel` deben estar en el `PATH` (en esta Mac, `rustup` de Homebrew deja los binarios en `/opt/homebrew/opt/rustup/bin` y el CLI de Laravel en `~/.laravel/bin`).
 - `apps/api/.cargo/config.toml` usa la caché de build compartida de Laravel (`~/.cargo/build/laravel-rust`): los worktrees no recompilan las dependencias. Para limpiar, `cargo clean --workspace`, nunca `cargo clean` a secas.
 
+- **Expo** (guía `docs.expo.dev/agents/claude`): `apps/mobile/AGENTS.md` es la guía de la app y `apps/mobile/CLAUDE.md` la importa. `.claude/settings.json` (raíz y `apps/mobile`) activa el plugin oficial `expo@claude-plugins-official` (skills de Expo y servidor MCP de Expo). Cada máquina lo instala una vez con `claude plugin install expo@claude-plugins-official` y entra a su cuenta de Expo con `/mcp`.
+- Docs de Expo del SDK instalado en local: `cd apps/mobile && npx @expo/agent-cli docs:sync` (imprime las carpetas para buscar). Para cualquier API de Expo, lee la versión del SDK en `package.json` y esas docs; no confíes en lo que recuerdes.
+
 ## Documentación de las herramientas
 
 - Laravel Rust: **primero las guías de la versión instalada**, que vienen dentro del crate: `node apps/api/.agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs` imprime la carpeta (requiere `rustc` en el `PATH`). Las de `https://github.com/laravel/rust-framework/tree/HEAD/docs` pueden ir por delante de la versión fijada. Ante la duda, la guía manda sobre lo que recuerdes de Laravel PHP: las APIs son distintas.
