@@ -1,0 +1,222 @@
+/* Generated from design/tokens.json by `npm run theme`. Do not edit by hand. */
+
+:root {
+    --papel: #f2f5ee;
+    --papel-alto: #ffffff;
+    --tinta: #10231e;
+    --tinta-suave: #55645e;
+    --borde: #d5dccf;
+    --borde-fuerte: #76847c;
+    --contorno: #10231e;
+    --sobre-color: #10231e;
+    --esmeralda: #0b3d35;
+    --lulo: #ffb81c;
+    --guayaba: #ff5c8a;
+    --limon: #c6f04d;
+    --cielo: #5cc8f0;
+    --mandarina: #ff8a47;
+    --foco: #1d6fb8;
+    --lulo-texto: #8a5a00;
+    --guayaba-texto: #b4124a;
+    --limon-texto: #3d6b00;
+    --lulo-suave: #fff0cc;
+    --guayaba-suave: #ffe0e9;
+    --limon-suave: #ecf8c9;
+    --cielo-suave: #ddf3fc;
+    --mandarina-suave: #ffe6d6;
+    --sombra-sticker: 0 4px 0 #10231e;
+    --sombra-sticker-sm: 0 2px 0 #10231e;
+    --trazo-fino: 1px;
+    --trazo-control: 1.5px;
+    --trazo-sticker: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --papel: #0c1a17;
+        --papel-alto: #162a25;
+        --tinta: #f2f5ee;
+        --tinta-suave: #a9b8b1;
+        --borde: #24403a;
+        --borde-fuerte: #6b8078;
+        --contorno: #050d0b;
+        --sobre-color: #10231e;
+        --esmeralda: #14564a;
+        --lulo: #ffb81c;
+        --guayaba: #ff5c8a;
+        --limon: #c6f04d;
+        --cielo: #5cc8f0;
+        --mandarina: #ff8a47;
+        --foco: #5cc8f0;
+        --lulo-texto: #ffb81c;
+        --guayaba-texto: #ff7fa3;
+        --limon-texto: #c6f04d;
+        --lulo-suave: #4a3a12;
+        --guayaba-suave: #4d1f30;
+        --limon-suave: #33401a;
+        --cielo-suave: #173a49;
+        --mandarina-suave: #4d2a14;
+        --sombra-sticker: 0 4px 0 #000000;
+        --sombra-sticker-sm: 0 2px 0 #000000;
+    }
+}
+
+@theme inline {
+    --color-papel: var(--papel);
+    --color-papel-alto: var(--papel-alto);
+    --color-tinta: var(--tinta);
+    --color-tinta-suave: var(--tinta-suave);
+    --color-borde: var(--borde);
+    --color-borde-fuerte: var(--borde-fuerte);
+    --color-contorno: var(--contorno);
+    --color-sobre-color: var(--sobre-color);
+    --color-esmeralda: var(--esmeralda);
+    --color-lulo: var(--lulo);
+    --color-guayaba: var(--guayaba);
+    --color-limon: var(--limon);
+    --color-cielo: var(--cielo);
+    --color-mandarina: var(--mandarina);
+    --color-foco: var(--foco);
+    --color-lulo-texto: var(--lulo-texto);
+    --color-guayaba-texto: var(--guayaba-texto);
+    --color-limon-texto: var(--limon-texto);
+    --color-lulo-suave: var(--lulo-suave);
+    --color-guayaba-suave: var(--guayaba-suave);
+    --color-limon-suave: var(--limon-suave);
+    --color-cielo-suave: var(--cielo-suave);
+    --color-mandarina-suave: var(--mandarina-suave);
+    --color-claro-papel: #f2f5ee;
+    --color-claro-papel-alto: #ffffff;
+    --color-claro-tinta: #10231e;
+    --color-claro-tinta-suave: #55645e;
+    --color-claro-borde: #d5dccf;
+    --color-claro-borde-fuerte: #76847c;
+    --color-claro-contorno: #10231e;
+    --color-claro-sobre-color: #10231e;
+    --color-claro-esmeralda: #0b3d35;
+    --color-claro-lulo: #ffb81c;
+    --color-claro-guayaba: #ff5c8a;
+    --color-claro-limon: #c6f04d;
+    --color-claro-cielo: #5cc8f0;
+    --color-claro-mandarina: #ff8a47;
+    --color-claro-foco: #1d6fb8;
+    --color-claro-lulo-texto: #8a5a00;
+    --color-claro-guayaba-texto: #b4124a;
+    --color-claro-limon-texto: #3d6b00;
+    --color-claro-lulo-suave: #fff0cc;
+    --color-claro-guayaba-suave: #ffe0e9;
+    --color-claro-limon-suave: #ecf8c9;
+    --color-claro-cielo-suave: #ddf3fc;
+    --color-claro-mandarina-suave: #ffe6d6;
+    --shadow-sombra-sticker: var(--sombra-sticker);
+    --shadow-sombra-sticker-sm: var(--sombra-sticker-sm);
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-texto: "Instrument Sans", system-ui, sans-serif;
+    --font-mono: "DM Mono", ui-monospace, monospace;
+    --spacing-espacio-1: 4px;
+    --spacing-espacio-2: 8px;
+    --spacing-espacio-3: 12px;
+    --spacing-espacio-4: 16px;
+    --spacing-espacio-5: 20px;
+    --spacing-espacio-6: 24px;
+    --spacing-espacio-8: 32px;
+    --spacing-espacio-12: 48px;
+    --spacing-toque-min: 48px;
+    --spacing-boton-alto: 52px;
+    --spacing-disco: 44px;
+    --spacing-icono: 24px;
+    --spacing-barra-pestanas: 72px;
+    --radius-radio-sm: 8px;
+    --radius-radio-md: 14px;
+    --radius-radio-lg: 22px;
+    --radius-radio-xl: 32px;
+    --radius-radio-pildora: 999px;
+}
+
+@utility tipo-monto-xl {
+    font-family: var(--font-display);
+    font-size: 56px;
+    line-height: 56px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+@utility tipo-monto-lg {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 44px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+@utility tipo-titulo-lg {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 32px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+@utility tipo-titulo-md {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 700;
+}
+
+@utility tipo-titulo-sm {
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 700;
+}
+
+@utility tipo-cuerpo-lg {
+    font-family: var(--font-texto);
+    font-size: 17px;
+    line-height: 26px;
+    font-weight: 400;
+}
+
+@utility tipo-cuerpo {
+    font-family: var(--font-texto);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 400;
+}
+
+@utility tipo-cuerpo-fuerte {
+    font-family: var(--font-texto);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+}
+
+@utility tipo-etiqueta {
+    font-family: var(--font-texto);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+}
+
+@utility tipo-nota {
+    font-family: var(--font-texto);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+}
+
+@utility tipo-cifra {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 500;
+}
+
+@utility tipo-recibo {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+}
