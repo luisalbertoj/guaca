@@ -91,6 +91,20 @@ pub struct DeviceSummary {
     pub current: bool,
 }
 
+impl DeviceSummary {
+    /// `current` is the id of the device making the request, if it is one.
+    pub fn new(device: DeviceToken, current: Option<u64>) -> Self {
+        Self {
+            current: Some(device.id) == current,
+            id: device.id,
+            name: device.name,
+            platform: device.platform,
+            last_used_at: device.last_used_at,
+            created_at: device.created_at,
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct DevicesResponse {

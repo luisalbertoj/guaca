@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::web::{accounts, home, movements, registrations, sessions};
+use crate::http::handlers::web::{accounts, budgets, devices, home, movements, profile, registrations, sessions};
 use crate::http::middleware::throttle_credentials;
 
 pub fn routes(route: &mut Router) {
@@ -22,6 +22,9 @@ pub fn routes(route: &mut Router) {
         route.get("/cuentas", accounts::index);
         route.get("/cuentas/nueva", accounts::create);
         route.post("/cuentas", accounts::store);
+        route.get("/presupuestos", budgets::index);
+        route.get("/sesion", profile::show);
+        route.delete("/sesion/dispositivos/{device}", devices::destroy);
         route.post("/salir", sessions::destroy);
     });
 

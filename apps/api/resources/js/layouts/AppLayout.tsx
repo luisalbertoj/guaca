@@ -8,6 +8,7 @@ type Tab = { href: string; label: string };
 const TABS: Tab[] = [
     { href: '/', label: 'Inicio' },
     { href: '/movimientos', label: 'Movs.' },
+    { href: '/presupuestos', label: 'Plan' },
     { href: '/cuentas', label: 'Cuentas' },
 ];
 
@@ -30,7 +31,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return (
         <div className="mx-auto flex min-h-screen max-w-xl flex-col">
             <header className="flex items-center justify-between px-espacio-5 pt-espacio-6">
-                <span className="tipo-recibo text-tinta-suave uppercase">{name ? `Hola, ${name}` : 'Guaca'}</span>
+                <Link
+                    href="/sesion"
+                    prefetch="mount"
+                    className="tipo-recibo flex min-h-toque-min items-center text-tinta-suave uppercase underline-offset-4 hover:underline"
+                >
+                    {name ? `Hola, ${name}` : 'Guaca'}
+                </Link>
                 <Link
                     href="/salir"
                     method="post"

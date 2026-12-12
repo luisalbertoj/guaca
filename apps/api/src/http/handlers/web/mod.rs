@@ -1,8 +1,11 @@
 //! Web pages rendered with Inertia + React (an experiment beside the offline-first Expo app).
 
 pub mod accounts;
+pub mod budgets;
+pub mod devices;
 pub mod home;
 pub mod movements;
+pub mod profile;
 pub mod registrations;
 pub mod sessions;
 
