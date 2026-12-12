@@ -63,6 +63,7 @@ Read the repository root `CLAUDE.md` and `docs/` (plan, architecture, design lin
 - Dev server on web: `/` is served by the Expo CLI without the COOP/COEP headers, so the database fails to open on a full load of `/`. Load another route (`/movimientos`) and navigate from there.
 - Web ships as one bundle (`asyncRoutes: { web: false }` in `app.config.ts`). Per-route chunks, the SDK 58 default, made each tab blank on its first visit while its chunk downloaded.
 - Import Phosphor icons one file each: `import { House } from 'phosphor-react-native/src/icons/House';` (types from `'phosphor-react-native'`). The package entry pulls every icon into the web bundle: about 1 MB of the 1.4 MB gzip before this rule. With it the whole web bundle is about 420 KB gzip, and per-route chunks would save only about 13 KB, so routes stay in one bundle.
+- `patches/expo-sqlite+*.patch` (applied by `patch-package` on `postinstall`) reserves 8 MB of room on every OPFS handle when the database opens. WebKit (Safari, iPhone) asks the main thread for room the first time a sync access handle grows a file; the sync API spins the main thread, so without the patch the first write after a reload deadlocked for 15 s and failed («Sync operation timeout»). When upgrading expo-sqlite, check whether upstream fixed it before regenerating the patch.
 - If Metro serves stale code after edits, restart with `npx expo start --web --clear`. Do not run it with `CI=1`: that disables file watching.
 
 ## Verification
