@@ -7,7 +7,7 @@ import { spacing } from './theme';
 import { useColors } from './use-theme';
 
 /** The web build has no desktop design yet: screens are centered at this width. */
-const ANCHO_MAXIMO_WEB = 480;
+export const ANCHO_MAXIMO_WEB = 480;
 
 type Props = {
   titulo: string;

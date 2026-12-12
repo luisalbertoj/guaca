@@ -4,9 +4,9 @@
     {
       "name": "mobile-web",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["--prefix", "apps/mobile", "expo", "start", "--web", "--port", "8081", "--clear"],
+      "runtimeArgs": ["--prefix", "apps/mobile", "expo", "start", "--web", "--port", "8081"],
       "cwd": "apps/mobile",
-      "env": { "CI": "1", "BROWSER": "none" },
+      "env": { "BROWSER": "none", "EXPO_NO_TELEMETRY": "1" },
       "port": 8081
     }
   ]

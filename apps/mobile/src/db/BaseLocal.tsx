@@ -21,11 +21,30 @@ export function useDb(): Database {
 
 type Estado = { tipo: 'abriendo' } | { tipo: 'lista'; db: Database } | { tipo: 'error'; mensaje: string };
 
-async function prepararBase(): Promise<Database> {
+async function abrirYMigrar(): Promise<Database> {
   const db = await openLocalDatabase();
   await migrate(db, migrations);
   if (__DEV__) seedDevelopmentData(db);
   return db;
+}
+
+/**
+ * One connection per app run. Effects may run twice (React strict mode, fast refresh), and two
+ * connections migrating the same file at once fail on web.
+ */
+let preparada: Promise<Database> | null = null;
+function prepararBase(): Promise<Database> {
+  preparada ??= abrirYMigrar().catch((error: unknown) => {
+    preparada = null;
+    throw error;
+  });
+  return preparada;
+}
+
+function describir(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const causa = error.cause instanceof Error ? ` (${error.cause.message})` : '';
+  return error.message.split('\n')[0] + causa;
 }
 
 /** Opens the on-device database and brings it to the latest schema before any screen reads it. */
@@ -38,7 +57,7 @@ export function BaseLocal({ children }: { children: ReactNode }) {
     prepararBase()
       .then((db) => vigente && setEstado({ tipo: 'lista', db }))
       .catch((error: unknown) => {
-        if (vigente) setEstado({ tipo: 'error', mensaje: error instanceof Error ? error.message : String(error) });
+        if (vigente) setEstado({ tipo: 'error', mensaje: describir(error) });
       });
     return () => {
       vigente = false;

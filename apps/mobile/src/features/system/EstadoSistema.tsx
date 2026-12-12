@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { count, sql } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useDb } from '@/db/BaseLocal';
+import { outbox } from '@/db/schema';
 import { Tarjeta } from '@/ui/Tarjeta';
 import { Texto } from '@/ui/Texto';
 import { spacing } from '@/ui/theme';
 
 import { apiBaseUrl, fetchHealth } from './api';
-import { checkLocalDatabase } from './local-database';
 
 type Estado = { tipo: 'cargando' } | { tipo: 'listo'; valor: string } | { tipo: 'error'; mensaje: string };
 
@@ -26,7 +29,6 @@ function useEstado(cargar: (signal: AbortSignal) => Promise<string>): Estado {
 }
 
 const cargarVersionApi = (signal: AbortSignal) => fetchHealth(signal).then((health) => health.version);
-const cargarBaseLocal = () => checkLocalDatabase();
 
 function Fila({ rotulo, estado, testID }: { rotulo: string; estado: Estado; testID: string }) {
   const texto =
@@ -47,16 +49,36 @@ function Fila({ rotulo, estado, testID }: { rotulo: string; estado: Estado; test
   );
 }
 
-/** Milestone 0 check: the API answers and the local database opens. */
+/** The local database answers, and how many changes wait in the outbox for the sync of milestone 2. */
+function useEstadoBase(): { base: Estado; pendientes: Estado } {
+  const db = useDb();
+  const base = useMemo<Estado>(() => {
+    try {
+      const row = db.get<{ version: string }>(sql`select sqlite_version() as version`);
+      return { tipo: 'listo', valor: `SQLite ${row.version}` };
+    } catch (error) {
+      return { tipo: 'error', mensaje: error instanceof Error ? error.message : String(error) };
+    }
+  }, [db]);
+  const { data } = useLiveQuery(db.select({ total: count() }).from(outbox));
+  const total = data[0]?.total ?? 0;
+  return {
+    base,
+    pendientes: { tipo: 'listo', valor: total === 1 ? '1 cambio' : `${total} cambios` },
+  };
+}
+
+/** Milestone 0 check, kept on Inicio: the API answers and the local database opens. */
 export function EstadoSistema() {
   const api = useEstado(cargarVersionApi);
-  const base = useEstado(cargarBaseLocal);
+  const { base, pendientes } = useEstadoBase();
 
   return (
     <Tarjeta>
       <Texto variante="tituloSm">Estado de Guaca</Texto>
       <Fila rotulo="Versión de la API" estado={api} testID="version-api" />
       <Fila rotulo="Base en este dispositivo" estado={base} testID="sqlite-local" />
+      <Fila rotulo="Por sincronizar" estado={pendientes} testID="outbox-pendientes" />
       <Texto variante="nota" color="tintaSuave">
         API: {apiBaseUrl()}
       </Texto>
