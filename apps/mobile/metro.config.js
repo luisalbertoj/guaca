@@ -7,6 +7,9 @@ const config = getDefaultConfig(__dirname);
 // expo-sqlite on web loads SQLite as WebAssembly.
 config.resolver.assetExts.push('wasm');
 
+// Drizzle migrations are imported as .sql source files (inlined by babel-plugin-inline-import).
+config.resolver.sourceExts.push('sql');
+
 // SharedArrayBuffer (needed by expo-sqlite on web) requires cross-origin isolation.
 // Production serves the same headers from public/_headers.
 config.server.enhanceMiddleware = (middleware) => (req, res, next) => {

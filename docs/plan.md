@@ -20,7 +20,7 @@ Criterios:
 - [x] La API responde en Laravel Cloud y la web en Cloudflare la consume sin error de CORS.
 - [x] La web carga con los encabezados COOP/COEP y `expo-sqlite` abre una base en el navegador (o queda registrado el plan B).
 
-## Hito 1 · Registrar y ver movimientos (sin conexión)
+## Hito 1 · Registrar y ver movimientos (sin conexión) (cerrado el 2026-12-12)
 
 - SQLite local con Drizzle: `accounts`, `categories`, `transactions`, `transfers`, `outbox`; columnas comunes `id` (UUID v7), `updated_at`, `deleted_at`, `version`.
 - Tipo `Money` en TypeScript: enteros en unidad menor + código ISO; formato según la [línea de diseño](linea-de-diseno.md#cifras-y-formato).
@@ -29,9 +29,9 @@ Criterios:
 
 Criterios:
 
-- [ ] Con el modo avión puesto, se crea un gasto, un ingreso y un traslado, y el saldo de cada cuenta cambia bien.
-- [ ] Un traslado no cuenta como gasto ni como ingreso.
-- [ ] Ningún monto pasa por `number` con decimales: pruebas de `Money` con sumas que en coma flotante fallarían.
+- [x] Con el modo avión puesto, se crea un gasto, un ingreso y un traslado, y el saldo de cada cuenta cambia bien.
+- [x] Un traslado no cuenta como gasto ni como ingreso.
+- [x] Ningún monto pasa por `number` con decimales: pruebas de `Money` con sumas que en coma flotante fallarían.
 
 ## Hito 2 · Cuentas de usuario y sincronización
 

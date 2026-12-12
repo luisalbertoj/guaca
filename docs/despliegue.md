@@ -96,7 +96,7 @@ En `app.json`, `expo.web.output` va en `"single"` (SPA): todas las rutas las res
 
 **Comprobado** en la documentación de `expo-sqlite` del SDK 58 (`npx @expo/agent-cli docs:sync`, `sdk/sqlite.md`): son esos dos encabezados, Metro necesita `wasm` en `resolver.assetExts` y el servidor de desarrollo los mismos encabezados vía `enhanceMiddleware` (está en `apps/mobile/metro.config.js`). Con `credentialless`, las imágenes y fuentes de otros orígenes cargan sin cookies; las fuentes de Guaca van empaquetadas, así que no afecta. Las llamadas `fetch` a la API funcionan porque usan CORS.
 
-Si `expo-sqlite` en web no resulta estable, el plan B es que la web no tenga base local y lea directo de la API (solo en línea). Se decide en el hito 1 y se anota en `docs/decisiones.md`.
+Plan B descartado en el hito 1: `expo-sqlite` en web funcionó y la web conserva la base local (ver `docs/decisiones.md`, «Base local del hito 1»). En el servidor de desarrollo, `/` lo sirve el `ManifestMiddleware` del CLI de Expo antes del middleware de Metro, así que llega sin COOP/COEP y la base no abre al cargar esa ruta; cualquier otra ruta (`/movimientos`) sí los trae. En producción `/` sí los lleva (`_headers` cubre `/*`).
 
 ### Publicación con Wrangler
 

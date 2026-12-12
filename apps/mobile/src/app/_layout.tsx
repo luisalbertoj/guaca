@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { BaseLocal } from '@/db/BaseLocal';
 import { fonts } from '@/ui/fonts';
 import { useThemeName } from '@/ui/use-theme';
 
@@ -24,11 +25,12 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <BaseLocal>
       <StatusBar style={theme === 'oscuro' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="movimiento/nuevo" options={{ presentation: 'modal' }} />
       </Stack>
-    </>
+    </BaseLocal>
   );
 }

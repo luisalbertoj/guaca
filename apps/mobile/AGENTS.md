@@ -51,6 +51,14 @@ Read the repository root `CLAUDE.md` and `docs/` (plan, architecture, design lin
 - Routes: `src/app/(tabs)/` holds Inicio (`index`), Movs. (`movimientos`), Plan (`presupuestos`) and Cuentas (`cuentas`).
 - The API base URL comes from `EXPO_PUBLIC_API_URL` (baked in at build time); see `src/features/system/api.ts`.
 
+## Local database gotchas
+
+- Open the database only through `<BaseLocal>` and `useDb()` (`src/db/BaseLocal.tsx`): one async open per app run, then Drizzle migrations. Never call `openDatabaseSync` at module load: on web the SQLite worker is not ready yet.
+- The Drizzle expo driver is synchronous: `db.transaction(...)`, `.all()`, `.run()`. Every write goes through `src/db/repository.ts`, which records the `outbox` row in the same transaction.
+- Schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <change>`; commit the generated SQL and `migrations.js`.
+- Dev server on web: `/` is served by the Expo CLI without the COOP/COEP headers, so the database fails to open on a full load of `/`. Load another route (`/movimientos`) and navigate from there.
+- If Metro serves stale code after edits, restart with `npx expo start --web --clear`. Do not run it with `CI=1`: that disables file watching.
+
 ## Verification
 
 ```bash
