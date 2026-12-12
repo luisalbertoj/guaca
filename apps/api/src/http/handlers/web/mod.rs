@@ -3,6 +3,7 @@
 pub mod accounts;
 pub mod home;
 pub mod movements;
+pub mod registrations;
 pub mod sessions;
 
 use laravel::auth::Authenticated;
