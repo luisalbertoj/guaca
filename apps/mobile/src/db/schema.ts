@@ -79,6 +79,15 @@ export const outbox = sqliteTable('outbox', {
     .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
 });
 
+/**
+ * Local key-value state of the sync engine (pull cursor, last successful sync).
+ * Not synchronized; wiped on logout.
+ */
+export const syncState = sqliteTable('sync_state', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});
+
 export type Account = typeof accounts.$inferSelect;
 export type NewAccount = typeof accounts.$inferInsert;
 export type Category = typeof categories.$inferSelect;

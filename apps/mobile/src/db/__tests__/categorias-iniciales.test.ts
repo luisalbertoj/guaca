@@ -12,8 +12,6 @@ describe('CATEGORIAS_INICIALES', () => {
   it('is the same list the development seed uses', () => {
     let n = 0;
     const seed = buildSeed(() => `id-${n++}`);
-    expect(seed.categories.map(({ name, kind, icon, color }) => ({ name, kind, icon, color }))).toEqual(
-      CATEGORIAS_INICIALES,
-    );
+    expect(seed.categories).toEqual(CATEGORIAS_INICIALES);
   });
 });

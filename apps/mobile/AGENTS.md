@@ -50,12 +50,16 @@ Read the repository root `CLAUDE.md` and `docs/` (plan, architecture, design lin
 - UI copy is neutral Latin American Spanish, using «tú», with no exclamation marks in errors.
 - Routes: `src/app/(tabs)/` holds Inicio (`index`), Movs. (`movimientos`), Plan (`presupuestos`) and Cuentas (`cuentas`).
 - The API base URL comes from `EXPO_PUBLIC_API_URL` (baked in at build time); see `src/features/system/api.ts`.
+- Session and sync (milestone 2): `src/features/session/` (login, token storage: `expo-secure-store` on iOS/Android, `localStorage` on web via `storage.web.ts`) and `src/features/sync/` (pure engine and conflict rule, `MotorSincronizacion` mounted once in `_layout.tsx`). Rows written by a pull never get outbox entries. `contract.ts` mirrors the API contract until it is reconciled with `packages/contracts`.
+- Default categories have fixed ids (`categorias-iniciales.ts`); never change them.
+- The mockup sample data (`src/db/seed.ts`) loads only in development with `EXPO_PUBLIC_SEED=1` (for example `EXPO_PUBLIC_SEED=1 npx expo start --web`). Without it a development build starts empty, so signing in never pushes sample data to a real account.
 
 ## Local database gotchas
 
 - Open the database only through `<BaseLocal>` and `useDb()` (`src/db/BaseLocal.tsx`): one async open per app run, then Drizzle migrations. Never call `openDatabaseSync` at module load: on web the SQLite worker is not ready yet.
 - The Drizzle expo driver is synchronous: `db.transaction(...)`, `.all()`, `.run()`. Every write goes through `src/db/repository.ts`, which records the `outbox` row in the same transaction.
 - Schema change: edit `src/db/schema.ts`, then `npx drizzle-kit generate --name <change>`; commit the generated SQL and `migrations.js`.
+- Tests that need real SQL use `openMemoryDatabase()` (`src/db/testing/memory-db.ts`): the same Drizzle expo driver over Node's `node:sqlite`, with the real migrations. Test-only; never import it from app code. The jest mock of `expo-crypto` returns zeros, so tests that generate several ids mock `getRandomValues` with `node:crypto`.
 - Dev server on web: `/` is served by the Expo CLI without the COOP/COEP headers, so the database fails to open on a full load of `/`. Load another route (`/movimientos`) and navigate from there.
 - If Metro serves stale code after edits, restart with `npx expo start --web --clear`. Do not run it with `CI=1`: that disables file watching.
 

@@ -36,6 +36,7 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     'expo-sqlite',
+    'expo-secure-store',
     [
       'expo-splash-screen',
       {

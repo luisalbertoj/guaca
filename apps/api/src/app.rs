@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::{ConvertEmptyStringsToNull, TrimStrings};
 use laravel::{Application, model};
 
 use crate::models::User;
@@ -10,6 +11,16 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_middleware(|middleware, _| {
+            // Global input middleware can't be skipped per route, so they move to the `api` group,
+            // where the sync push route opts out of them...
+            middleware.remove::<TrimStrings>();
+            middleware.remove::<ConvertEmptyStringsToNull>();
+            middleware.api(|api| {
+                api.append(TrimStrings::default());
+                api.append(ConvertEmptyStringsToNull::default());
+            });
+        })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })

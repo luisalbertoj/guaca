@@ -42,7 +42,8 @@ export function buildSeed(newId: () => string = uuidv7): Seed {
   const efectivo = account('Efectivo', 'efectivo', minor('243.000'));
   const tarjeta = account('Tarjeta de crédito', 'credito', -minor('317.000'), 25);
 
-  const categories: SeedCategory[] = CATEGORIAS_INICIALES.map((c) => ({ id: newId(), ...c }));
+  // Fixed ids (S11): the seed uses the same default categories as every device.
+  const categories: SeedCategory[] = CATEGORIAS_INICIALES.map((c) => ({ ...c }));
   const category = (name: string): SeedCategory => {
     const found = categories.find((c) => c.name === name);
     if (!found) throw new Error(`Missing starting category: ${name}`);

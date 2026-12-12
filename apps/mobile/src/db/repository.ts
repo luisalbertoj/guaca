@@ -1,6 +1,16 @@
 import { asc, desc, isNull } from 'drizzle-orm';
 
-import { type Account, type NewAccount, type NewCategory, accounts, categories, outbox, transactions, transfers } from '@/db/schema';
+import {
+  type Account,
+  type NewAccount,
+  type NewCategory,
+  accounts,
+  categories,
+  outbox,
+  syncState,
+  transactions,
+  transfers,
+} from '@/db/schema';
 import { type NewMovement, planMovement } from '@/features/transactions/ledger';
 import { uuidv7 } from '@/lib/uuid';
 
@@ -30,7 +40,8 @@ export function listTransactions(db: Database) {
     .orderBy(desc(transactions.occurredOn), desc(transactions.id));
 }
 
-function accountPayload(row: NewAccount): string {
+/** Outbox payload of an account: the API's JSON (snake_case, amounts as strings). */
+export function accountPayload(row: NewAccount): string {
   return JSON.stringify({
     id: row.id,
     name: row.name,
@@ -43,7 +54,7 @@ function accountPayload(row: NewAccount): string {
   });
 }
 
-function categoryPayload(row: NewCategory): string {
+export function categoryPayload(row: NewCategory): string {
   return JSON.stringify({
     id: row.id,
     name: row.name,
@@ -101,4 +112,19 @@ export function saveMovement(db: Database, input: NewMovement, clock = systemClo
 
 export function countOutbox(db: Database): number {
   return db.select().from(outbox).all().length;
+}
+
+/**
+ * Removes every synchronized row, the outbox and the sync state from this device, in one transaction.
+ * Used on logout, after the outbox is empty; the data stays in the person's account.
+ */
+export function wipeLocalData(db: Database): void {
+  db.transaction((tx) => {
+    tx.delete(transfers).run();
+    tx.delete(transactions).run();
+    tx.delete(categories).run();
+    tx.delete(accounts).run();
+    tx.delete(outbox).run();
+    tx.delete(syncState).run();
+  });
 }

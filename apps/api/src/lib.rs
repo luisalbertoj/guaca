@@ -1,6 +1,10 @@
+pub mod actions;
 mod app;
 pub mod config;
 mod console;
+#[cfg(test)]
+mod contracts;
+pub mod domain;
 pub mod events;
 pub mod http;
 pub mod listeners;

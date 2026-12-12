@@ -48,7 +48,25 @@ export function fromMinor(minor: number, currency: string): Money {
 
 /** To an SQLite INTEGER column. */
 export function toMinorNumber(value: Money): number {
-  const n = Number(value.minor);
+  return minorToNumber(value.minor);
+}
+
+const MINOR_TEXT = /^-?\d+$/;
+
+/** From the API's JSON, where amounts travel as integer strings. Exact for any size (bigint). */
+export function parseMinor(text: unknown): bigint {
+  if (typeof text !== 'string' || !MINOR_TEXT.test(text)) throw new Error(`Monto inválido: ${String(text)}`);
+  return BigInt(text);
+}
+
+/** To the API's JSON: the exact integer as a string. */
+export function formatMinor(minor: bigint): string {
+  return minor.toString();
+}
+
+/** A bigint minor amount for an SQLite INTEGER column; refuses what a JavaScript number cannot hold exactly. */
+export function minorToNumber(minor: bigint): number {
+  const n = Number(minor);
   if (!Number.isSafeInteger(n)) throw new RangeError('Monto fuera de rango');
   return n;
 }

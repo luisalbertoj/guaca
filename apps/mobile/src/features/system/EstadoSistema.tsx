@@ -1,10 +1,15 @@
-import { count, sql } from 'drizzle-orm';
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { sql } from 'drizzle-orm';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useDb } from '@/db/BaseLocal';
-import { outbox } from '@/db/schema';
+import { useSesion } from '@/features/session/sesion';
+import { lastSyncedAt } from '@/features/sync/engine';
+import { useEstadoSincronizacion } from '@/features/sync/sincronizacion';
+import { cambiosPorSubir, haceCuanto } from '@/features/sync/tiempo';
+import { usePendientes } from '@/features/sync/use-pendientes';
+import { BotonSecundario, Enlace } from '@/ui/controles';
 import { Tarjeta } from '@/ui/Tarjeta';
 import { Texto } from '@/ui/Texto';
 import { spacing } from '@/ui/theme';
@@ -60,15 +65,62 @@ function useEstadoBase(): { base: Estado; pendientes: Estado } {
       return { tipo: 'error', mensaje: error instanceof Error ? error.message : String(error) };
     }
   }, [db]);
-  const { data } = useLiveQuery(db.select({ total: count() }).from(outbox));
-  const total = data[0]?.total ?? 0;
+  const total = usePendientes();
   return {
     base,
     pendientes: { tipo: 'listo', valor: total === 1 ? '1 cambio' : `${total} cambios` },
   };
 }
 
-/** Milestone 0 check, kept on Inicio: the API answers and the local database opens. */
+/** The sync line of the card, by session state (docs/pantallas.md §7, «Entrada desde Inicio»). */
+function Sincronizacion() {
+  const db = useDb();
+  const estado = useSesion();
+  const sync = useEstadoSincronizacion();
+  const pendientes = usePendientes();
+
+  if (estado.tipo === 'cargando') return null;
+  if (estado.tipo === 'sin-sesion' || estado.tipo === 'cerrada') {
+    const cerrada = estado.tipo === 'cerrada';
+    return (
+      <View style={styles.bloque} testID="estado-sesion">
+        <Texto>
+          {cerrada
+            ? 'Tu sesión se cerró. Entra de nuevo para seguir sincronizando.'
+            : 'Tus datos viven solo en este dispositivo.'}
+        </Texto>
+        <BotonSecundario onPress={() => router.push('/sesion/entrar')} testID="iniciar-sesion">
+          {cerrada ? 'Iniciar sesión' : 'Iniciar sesión para sincronizar'}
+        </BotonSecundario>
+      </View>
+    );
+  }
+
+  const ultima = sync.ultima ?? lastSyncedAt(db, estado.sesion.user.id);
+  let linea: string;
+  if (sync.sinSenal) linea = 'Sin señal. Se sincroniza al volver.';
+  else if (pendientes > 0) linea = cambiosPorSubir(pendientes);
+  else if (ultima) linea = `Al día · ${haceCuanto(ultima)}`;
+  else linea = 'Sincronizando…';
+
+  return (
+    <View style={styles.bloque} testID="estado-sesion">
+      <Texto variante="recibo" color="tintaSuave">
+        SINCRONIZACIÓN
+      </Texto>
+      <Texto variante="cuerpoFuerte" testID="linea-sincronizacion">
+        {linea}
+      </Texto>
+      {sync.error ? <Texto color="guayabaTexto">{sync.error}</Texto> : null}
+      <Texto color="tintaSuave">{estado.sesion.user.email}</Texto>
+      <Enlace onPress={() => router.push('/sesion')} testID="ver-sesion">
+        Ver sesión
+      </Enlace>
+    </View>
+  );
+}
+
+/** Inicio's status card: the sync state, plus the milestone 0 checks (API answers, local database opens). */
 export function EstadoSistema() {
   const api = useEstado(cargarVersionApi);
   const { base, pendientes } = useEstadoBase();
@@ -76,6 +128,7 @@ export function EstadoSistema() {
   return (
     <Tarjeta>
       <Texto variante="tituloSm">Estado de Guaca</Texto>
+      <Sincronizacion />
       <Fila rotulo="Versión de la API" estado={api} testID="version-api" />
       <Fila rotulo="Base en este dispositivo" estado={base} testID="sqlite-local" />
       <Fila rotulo="Por sincronizar" estado={pendientes} testID="outbox-pendientes" />
@@ -88,4 +141,5 @@ export function EstadoSistema() {
 
 const styles = StyleSheet.create({
   fila: { gap: spacing['1'] },
+  bloque: { gap: spacing['2'] },
 });

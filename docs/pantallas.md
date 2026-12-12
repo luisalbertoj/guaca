@@ -48,8 +48,42 @@ Los datos de ejemplo de los mockups (diciembre de 2026, COP) sirven como seed de
 - **Gasto mensual** (millones COP): barras de julio a diciembre.
 - Dos cifras: **Tasa de ahorro** 60% y **Gasto diario** $206.667.
 
+## 7. Sesión — `app/sesion/entrar.tsx` (modal) y `app/sesion/index.tsx`
+
+Iniciar sesión es opcional: Guaca funciona sin cuenta y guarda todo en el teléfono. La cuenta sirve para sincronizar entre dispositivos y tener respaldo.
+
+**Entrada desde Inicio.** La tarjeta «Estado de Guaca» cambia según la sesión:
+
+- Sin sesión: «Tus datos viven solo en este dispositivo.» y botón secundario **Iniciar sesión para sincronizar**.
+- Con sesión: rótulo `recibo` «SINCRONIZACIÓN», «Al día · hace 2 min» o «12 cambios por subir», el correo de la cuenta y el enlace **Ver sesión**.
+- Sin señal: «Sin señal. Se sincroniza al volver.» (nunca «Error de red»).
+- Sesión vencida o revocada: «Tu sesión se cerró. Entra de nuevo para seguir sincronizando.» y botón **Iniciar sesión**. Los datos locales no se tocan.
+
+**Entrar (modal, `HojaFormulario`).**
+
+- Título **Entra a Guaca**. Debajo, en `cuerpo`: «Sincroniza tus cuentas entre el teléfono y la web.»
+- Selector segmentado: **Entrar · Crear cuenta**. Crear cuenta agrega el campo Nombre arriba.
+- Campos: Nombre («Cómo te llamamos»), Correo (teclado de correo, sin mayúscula automática, `autoComplete="email"`), Contraseña (oculta, con botón «Mostrar» / «Ocultar»; en crear cuenta, ayuda «Mínimo 8 caracteres»).
+- Botón primario `lulo`: **Entrar** o **Crear cuenta**. Mientras espera: «Entrando…» / «Creando tu cuenta…» y el botón deshabilitado.
+- Aviso al pie: «Lo que ya anotaste en este dispositivo se sube a tu cuenta.»
+- Errores (con `ErrorFormulario`, sin signos de exclamación):
+  - «El correo o la contraseña no coinciden»
+  - «Ya existe una cuenta con ese correo»
+  - «La contraseña necesita al menos 8 caracteres»
+  - «Escribe un correo válido»
+  - «Demasiados intentos. Espera un minuto y vuelve a intentar.»
+  - Sin red: «No hay señal. Para entrar necesitas conexión; lo demás funciona sin ella.»
+- Al entrar: cierra el modal, sincroniza y Inicio muestra el estado.
+
+**Sesión (`app/sesion/index.tsx`).**
+
+- Cabecera con el nombre y el correo.
+- Tiquete «SINCRONIZACIÓN»: última sincronización, cambios por subir y botón **Sincronizar ahora**.
+- Lista **Dispositivos**: nombre, plataforma y «Usado hace 3 días»; el actual dice «Este dispositivo». Cada otro dispositivo tiene **Cerrar sesión ahí** (confirma antes).
+- Botón secundario **Cerrar sesión**. Si hay cambios por subir: «Tienes 3 cambios sin subir. Sincroniza antes de salir para no perderlos.» y no cierra. Al cerrar se borran los datos de este dispositivo (quedan en tu cuenta).
+
 ## Pendiente de diseñar
 
 - Tema oscuro de cada pantalla (los tokens ya lo tienen).
-- Login, estado vacío de cada lista, edición y borrado de un movimiento, gestión de categorías y cuentas (hoy existe un formulario mínimo de «Nueva cuenta», ver [decisiones](decisiones.md)).
+- Estado vacío de cada lista, edición y borrado de un movimiento, gestión de categorías y cuentas (hoy existe un formulario mínimo de «Nueva cuenta», ver [decisiones](decisiones.md)).
 - La versión web usa las mismas pantallas con ancho máximo de 480px centrado; no hay diseño de escritorio todavía.

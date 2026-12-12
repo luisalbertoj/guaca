@@ -47,7 +47,7 @@ function requireAccount(accounts: ReadonlyMap<string, Account>, id: string, curr
 }
 
 /** Outbox payloads follow the API's JSON: snake_case and amounts as strings. */
-function transactionPayload(row: NewTransaction): string {
+export function transactionPayload(row: NewTransaction): string {
   return JSON.stringify({
     id: row.id,
     account_id: row.accountId,
@@ -63,7 +63,7 @@ function transactionPayload(row: NewTransaction): string {
   });
 }
 
-function transferPayload(row: NewTransfer): string {
+export function transferPayload(row: NewTransfer): string {
   return JSON.stringify({
     id: row.id,
     from_transaction_id: row.fromTransactionId,
