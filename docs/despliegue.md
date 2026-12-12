@@ -13,6 +13,7 @@
 |---|---|
 | API | `https://guaca-production-kghjrh.laravel.cloud` |
 | Web | `https://guaca-web.luisalbertoj-tober.workers.dev` |
+| Prueba web con Inertia (la sirve la API) | `https://guaca-production-kghjrh.laravel.cloud/entrar` |
 
 Marcas en este documento:
 
@@ -29,12 +30,20 @@ Marcas en este documento:
 
    ```shell
    # Build
+   npm ci --audit false
+   npm run build:ssr
    cargo build --release
    # Deploy (Cloud lo corre una vez por despliegue, con cualquier número de instancias)
    /var/www/bin/guaca migrate --force
    ```
 
-   El esqueleto traía un frontend Inertia; se quitó en el hito 0, así que el build es solo `cargo build --release`. La prueba web con Inertia + React (`docs/decisiones.md`, 12 dic) volvió a traer `package.json` a `apps/api`, pero **el build de Cloud no se cambió**: sin `public/build`, el binario arranca igual (comprobado en local con `APP_DEBUG=false`: `/api/v1/health` responde `200` y las páginas web responden `200` sin estilos ni JavaScript, con «Vite manifest not found» en el log). Publicar la prueba web pide agregar `npm ci && npm run build` al build (o `npm run build:ssr` más un proceso `node bootstrap/ssr/app.js` y `INERTIA_SSR=true`): queda pendiente de decisión porque puede costar. Cloud propone por defecto ese build, el inicio `/var/www/bin/guaca` y el deploy comentado; en *Settings → Deployments* se deja el deploy como `/var/www/bin/guaca migrate --force`.
+   El esqueleto traía un frontend Inertia; se quitó en el hito 0 y volvió con la prueba web (`docs/decisiones.md`, 12 dic). **Comprobado (2026-12-12)** al publicarla:
+   - En *Settings → Deployments*, el build se cambió a mano por el de arriba. Cloud solo propone `npm ci` / `npm run build` al crear el ambiente, y este se creó sin frontend.
+   - El render en el servidor se activa en el clúster de la app: *App cluster → Advanced → Use Inertia SSR*. Cloud corre el servidor de SSR junto al binario y pone `INERTIA_SSR=true`; no hace falta configurar la ruta del bundle (`bootstrap/ssr/app.js`). El panel siguió marcando «hasta $6/mes» para el clúster (Flex 512 MiB, 1 vCPU), igual que antes de activarlo.
+   - Despliegue `9e22fa7`: `/` redirige a `/entrar`, cuyo primer HTML ya trae el formulario con `data-server-rendered="true"`, el título «Entrar · Guaca» y los assets de `/build/assets/` (`200`). En el navegador hidrata sin errores en la consola. `/api/v1/health` y `/api/v1/auth/me` (`401` sin token) siguen igual.
+   - Si el servidor de SSR falla, la página se dibuja en el navegador. Sin `public/build`, el binario arranca igual, pero las páginas salen sin estilos.
+
+   El inicio queda en `/var/www/bin/guaca` y el deploy en `/var/www/bin/guaca migrate --force`.
 4. Cloud le da a la app la dirección y el puerto donde escuchar y genera un `APP_KEY` por ambiente: no se configuran `SERVER_HOST`, `SERVER_PORT` ni `APP_KEY` **[guía]**.
 
 ### Recursos
