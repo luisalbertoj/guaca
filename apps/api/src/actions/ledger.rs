@@ -253,6 +253,18 @@ pub struct NewMovement {
     pub currency: String,
     pub occurred_on: String,
     pub description: String,
+    pub note: Option<String>,
+}
+
+/// Money moved between two of the user's accounts in one currency. `amount_minor` is positive.
+pub struct NewTransfer {
+    pub from_account_id: String,
+    pub to_account_id: String,
+    pub amount_minor: Money,
+    pub currency: String,
+    pub occurred_on: String,
+    pub description: String,
+    pub note: Option<String>,
 }
 
 /// Stores a movement as one upsert through the sync push, with a fresh UUID v7.
@@ -270,12 +282,61 @@ pub async fn record(user_id: u64, movement: NewMovement) -> laravel::Result<Push
             "currency": movement.currency,
             "occurred_on": movement.occurred_on,
             "description": movement.description,
-            "note": null,
+            "note": movement.note,
             "transfer_id": null,
         }),
     );
 
     Ok(first_status(sync::push(user_id, std::slice::from_ref(&op)).await?))
+}
+
+/// Stores a transfer as the app does: the outgoing and incoming movements, linked by one
+/// `transfer_id` and with no category, then the transfer row. All three or none.
+pub async fn record_transfer(user_id: u64, transfer: NewTransfer) -> laravel::Result<bool> {
+    let transfer_id = laravel::str::uuid7().to_string();
+    let half = |account_id: &str, amount: Money| {
+        let id = laravel::str::uuid7().to_string();
+        let op = upsert(
+            "transactions",
+            &id,
+            json!({
+                "account_id": account_id,
+                "category_id": null,
+                "amount_minor": amount,
+                "currency": transfer.currency,
+                "occurred_on": transfer.occurred_on,
+                "description": transfer.description,
+                "note": transfer.note,
+                "transfer_id": transfer_id,
+            }),
+        );
+        (id, op)
+    };
+    let (out_id, out) = half(&transfer.from_account_id, Money(-transfer.amount_minor.0));
+    let (in_id, inn) = half(&transfer.to_account_id, transfer.amount_minor);
+    let link = upsert(
+        "transfers",
+        &transfer_id,
+        json!({ "from_transaction_id": out_id, "to_transaction_id": in_id }),
+    );
+
+    push_all(user_id, &[out, inn, link]).await
+}
+
+/// Pushes `ops` all or nothing: unless the push applies every one, it rolls back and stores none.
+///
+/// Inside another transaction this is a savepoint, so the caller can tie it to its own writes.
+pub async fn push_all(user_id: u64, ops: &[PushOp]) -> laravel::Result<bool> {
+    let mut transaction = db::begin().await?;
+    let results = transaction.scope(async |_| sync::push(user_id, ops).await).await?;
+
+    if results.len() == ops.len() && results.iter().all(|result| result.status == PushStatus::Applied) {
+        transaction.commit().await?;
+        Ok(true)
+    } else {
+        transaction.rollback().await?;
+        Ok(false)
+    }
 }
 
 /// The names of the user's live accounts, for the repeated-name rule.
@@ -309,7 +370,7 @@ pub async fn open_account(user_id: u64, account: AccountDraft) -> laravel::Resul
 
 /// Gives a new user the app's default categories, with their fixed ids, in one push.
 ///
-/// Returns whether every category was stored.
+/// Returns whether they were stored; if one is rejected, none is.
 pub async fn seed_default_categories(user_id: u64) -> laravel::Result<bool> {
     let ops: Vec<PushOp> = DEFAULT_CATEGORIES
         .iter()
@@ -328,9 +389,7 @@ pub async fn seed_default_categories(user_id: u64) -> laravel::Result<bool> {
         })
         .collect();
 
-    let results = sync::push(user_id, &ops).await?;
-
-    Ok(results.len() == ops.len() && results.iter().all(|result| result.status == PushStatus::Applied))
+    push_all(user_id, &ops).await
 }
 
 /// A first-version upsert of `entity`, as a phone's outbox would send it.
